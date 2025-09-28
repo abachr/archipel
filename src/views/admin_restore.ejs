@@ -1,0 +1,28 @@
+<section>
+	<h2>Restauration de la base de données</h2>
+	<p>Conseil important : veuillez d’abord faire une sauvegarde.</p>
+	<form method="post" action="/admin/restauration" enctype="multipart/form-data" style="display:grid;gap:8px;max-width:520px;margin-top:12px;">
+		<label>Fichier backup</label>
+		<input type="file" name="backup" accept=".sql" />
+		<div class="form-actions" style="display:flex;gap:8px;align-items:center;">
+			<button class="btn" type="submit">Restaurer</button>
+		</div>
+	</form>
+	<% if (inProgress) { %>
+		<div class="alert">Restauration en cours, veuillez patienter.</div>
+	<% } %>
+</section>
+
+
+
+
+
+
+
+
+
+
+
+
+
+

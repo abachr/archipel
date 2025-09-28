@@ -1,0 +1,109 @@
+<section>
+	<div class="page-header">
+		<h1>Pièces de dossiers</h1>
+		<a class="btn" href="/pieces/new">Nouvelle pièce</a>
+	</div>
+
+	<form method="get" action="/pieces" class="form" style="margin: 12px 0; display:flex; gap:8px; align-items:center; flex-wrap:wrap; background:#17A2B7; padding:12px; border-radius:8px; border:2px solid #0d6efd;">
+		<select name="id_classe">
+			<option value="">-- Classe --</option>
+			<% (classes||[]).forEach(function(c){ %>
+				<option value="<%= c.id_classe %>" <%= (filters && String(filters.id_classe)===String(c.id_classe)) ? 'selected' : '' %>><%= c.entite %> · <%= c.code_classe %></option>
+			<% }) %>
+		</select>
+		<button type="submit" class="btn" style="background:#FFFFFF; color:#0F172A; border:2px solid #0d6efd;">Rechercher</button>
+		<button type="submit" class="btn" formaction="/pieces/export" style="background:#FFFFFF; color:#0F172A; border:2px solid #0d6efd; margin-left:auto;">Exporter résultats</button>
+		<% if (filters && (filters.id_classe)) { %>
+			<a class="link" href="/pieces">Réinitialiser</a>
+	<% } %>
+</form>
+
+	<% if (typeof errorMessage !== 'undefined' && errorMessage) { %>
+		<div class="alert alert-error">
+			<%= errorMessage %>
+		</div>
+	<% } %>
+
+	<table class="table">
+		<thead>
+			<tr>
+				<th>ID</th>
+				<th>Titre</th>
+				<th>Classe</th>
+				<th>Entité</th>
+				<th></th>
+			</tr>
+		</thead>
+		<tbody>
+			<% if (!pieces || pieces.length===0) { %>
+				<tr><td colspan="5" class="muted">Aucune pièce</td></tr>
+			<% } %>
+			<% (pieces||[]).forEach(function(p){ %>
+				<tr>
+					<td><%= p.id_piece %></td>
+					<td><%= p.titre %></td>
+					<td><%= p.code_classe %> — <%= p.classe_intitule %></td>
+					<td><%= p.entite %></td>
+					<td>
+						<a class="icon-btn" href="/pieces/<%= p.id_piece %>/edit" title="Modifier">
+							<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+						</a>
+						<form method="post" action="/pieces/<%= p.id_piece %>/delete" style="display:inline;" class="delete-piece-form" data-titre="<%= p.titre %>">
+							<button class="icon-btn danger" type="submit" title="Supprimer" aria-label="Supprimer">
+								<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+							</button>
+						</form>
+					</td>
+				</tr>
+			<% }) %>
+		</tbody>
+	</table>
+</section>
+
+<div id="confirmDeletePieceModal" class="modal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.5); z-index:1000; align-items:center; justify-content:center;">
+  <div class="modal-content" style="background:#fff; border-radius:8px; width:90%; max-width:420px; box-shadow:0 4px 20px rgba(0,0,0,0.3); overflow:hidden;">
+    <div class="modal-header" style="display:flex; align-items:center; justify-content:space-between; padding:16px; border-bottom:1px solid #e5e7eb;">
+      <h3 style="margin:0; font-size:16px; color:#111827;">Confirmer la suppression</h3>
+      <button id="closeDeletePieceModal" class="modal-close" aria-label="Fermer" style="background:none; border:none; font-size:20px; cursor:pointer; color:#6b7280;">&times;</button>
+    </div>
+    <div class="modal-body" style="padding:16px;">
+      <p id="deletePieceMessage" style="margin:0; color:#374151;">Voulez-vous supprimer cette pièce ?</p>
+    </div>
+    <div class="modal-footer" style="display:flex; justify-content:flex-end; gap:8px; padding:16px; border-top:1px solid #e5e7eb;">
+      <button id="cancelDeletePiece" class="btn secondary">Annuler</button>
+      <button id="confirmDeletePiece" class="btn danger">Supprimer</button>
+    </div>
+  </div>
+  <style>
+    .btn.danger { background:#dc2626; color:#fff; }
+    .btn.danger:hover { background:#b91c1c; }
+  </style>
+</div>
+
+<script nonce="<%= nonce %>">
+(function(){
+  var modal = document.getElementById('confirmDeletePieceModal');
+  var closeBtn = document.getElementById('closeDeletePieceModal');
+  var cancelBtn = document.getElementById('cancelDeletePiece');
+  var confirmBtn = document.getElementById('confirmDeletePiece');
+  var msg = document.getElementById('deletePieceMessage');
+  var pendingForm = null;
+
+  function openModal(text, form){ msg.textContent = text; pendingForm = form; modal.style.display = 'flex'; }
+  function closeModal(){ modal.style.display = 'none'; pendingForm = null; }
+
+  document.querySelectorAll('.delete-piece-form').forEach(function(f){
+    f.addEventListener('submit', function(e){
+      e.preventDefault();
+      var titre = f.getAttribute('data-titre') || '';
+      openModal("Voulez-vous supprimer la pièce \"" + titre + "\" ?", f);
+    });
+  });
+
+  if (closeBtn) closeBtn.addEventListener('click', closeModal);
+  if (cancelBtn) cancelBtn.addEventListener('click', closeModal);
+  modal.addEventListener('click', function(e){ if(e.target === modal) closeModal(); });
+  if (confirmBtn) confirmBtn.addEventListener('click', function(){ if (pendingForm) { pendingForm.submit(); closeModal(); } });
+})();
+</script>
+

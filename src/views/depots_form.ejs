@@ -1,0 +1,28 @@
+<section>
+	<h2><%= title %></h2>
+	<% if (errors && errors.length) { %>
+		<ul class="errors">
+			<% errors.forEach(e => { %>
+				<li><%= e.msg %></li>
+			<% }) %>
+		</ul>
+	<% } %>
+	<form method="post" action="<%= depot && depot.id_depot ? ('/depots/' + depot.id_depot + '/edit') : '/depots/new' %>" style="background: #17A2B7; padding: 20px; border-radius: 8px; border: 2px solid #0d6efd;">
+		<div class="form-row" style="display:grid; grid-template-columns: repeat(2, minmax(200px, 1fr)); gap:12px; align-items:end;">
+			<div style="display:grid; gap:6px;">
+				<label for="nom_depot">Nom du dépôt</label>
+				<input id="nom_depot" name="nom_depot" type="text" value="<%= depot.nom_depot || '' %>" maxlength="128" required />
+			</div>
+			<div style="display:grid; gap:6px;">
+				<label for="description">Description (optionnelle)</label>
+				<input id="description" name="description" type="text" value="<%= depot.description || '' %>" maxlength="255" />
+			</div>
+		</div>
+		<div class="form-row" style="margin-top:12px; margin-bottom:12px; display:flex; gap:8px; align-items:center; justify-content:flex-start;">
+			<button class="btn small" type="submit"><%= depot && depot.id_depot ? 'Enregistrer' : 'Créer' %></button>
+			<a class="btn small secondary" href="/depots">Retour</a>
+		</div>
+	</form>
+</section>
+
+

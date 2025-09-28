@@ -1,0 +1,36 @@
+<div class="page-header">
+	<h2><%= doc?.id_document ? 'Modifier document' : 'Nouveau document' %> — <%= classe.code_classe %></h2>
+</div>
+<% if (errors && errors.length) { %>
+	<div class="alert error">
+		<ul>
+			<% errors.forEach(e => { %>
+				<li><%= e.msg %></li>
+			<% }) %>
+		</ul>
+	</div>
+<% } %>
+<form method="post" action="<%= doc?.id_document ? ('/classes/' + classe.id_classe + '/checklist/' + doc.id_document + '/edit') : ('/classes/' + classe.id_classe + '/checklist/new') %>">
+	<div class="form-row">
+		<label>Intitulé du document</label>
+		<input type="text" name="intitule_document" value="<%= doc?.intitule_document || '' %>" maxlength="255" required />
+	</div>
+	<div class="form-row">
+		<label>Inclus par défaut</label>
+		<select name="est_inclus">
+			<option value="Oui" <%= (doc?.est_inclus?1:0)===1?'selected':'' %>>Oui</option>
+			<option value="Non" <%= (doc?.est_inclus?1:0)===0?'selected':'' %>>Non</option>
+		</select>
+	</div>
+	<div class="form-row">
+		<label>Lien vers le fichier (URL)</label>
+		<input type="url" name="fichier_associe" value="<%= doc?.fichier_associe || '' %>" maxlength="512" />
+	</div>
+	<div class="form-row">
+		<button class="btn" type="submit"><%= doc?.id_document ? 'Mettre à jour' : 'Créer' %></button>
+		<a class="btn secondary" href="/classes/<%= classe.id_classe %>/checklist">Annuler</a>
+	</div>
+</form>
+
+
+

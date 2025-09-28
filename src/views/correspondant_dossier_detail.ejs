@@ -1,0 +1,159 @@
+<section>
+	<div style="width:100%; background:#FFFFFF; border:2px solid #16a34a; border-radius:12px; padding:20px; box-shadow:0 10px 20px rgba(0,0,0,0.08);">
+		<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+			<h2 style="margin:0; color:#111111; font-size:22px; font-weight:700;">Dossier <span style="color:#16a34a">#<%= dossier.id_dossier %></span></h2>
+			<span style="background:<%= dossier.statut==='POS' ? '#16a34a' : (dossier.statut==='PRE' ? '#65a30d' : '#111111') %>; color:#FFFFFF; padding:6px 10px; border-radius:999px; font-weight:600; letter-spacing:0.3px;">
+				<%= dossier.statut %>
+			</span>
+		</div>
+		<div style="display:grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap:14px;">
+			<div><div style="color:#16a34a; font-size:12px; text-transform:uppercase; letter-spacing:0.04em; margin-bottom:4px;">UC</div><div style="color:#111111; font-size:16px;"><%= dossier.numero_uc %></div></div>
+			<div><div style="color:#16a34a; font-size:12px; text-transform:uppercase; letter-spacing:0.04em; margin-bottom:4px;">Entité</div><div style="color:#111111; font-size:16px;"><%= dossier.entite %></div></div>
+			<div><div style="color:#16a34a; font-size:12px; text-transform:uppercase; letter-spacing:0.04em; margin-bottom:4px;">Objet</div><div style="color:#111111; font-size:16px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;" title="<%= dossier.objet %>"><%= dossier.objet %></div></div>
+			<div><div style="color:#16a34a; font-size:12px; text-transform:uppercase; letter-spacing:0.04em; margin-bottom:4px;">Classe</div><div style="color:#111111; font-size:16px;">
+				<%= dossier.classe %>
+				<% if (dossier.classe_intitule) { %>
+					<span style="color:#6b7280; font-weight:500;"> — <%= dossier.classe_intitule %></span>
+				<% } %>
+			</div></div>
+			<% if ((typeof dossier.annee_debut !== 'undefined' && dossier.annee_debut !== null) || (typeof dossier.annee_fin !== 'undefined' && dossier.annee_fin !== null)) { %>
+			<div><div style="color:#16a34a; font-size:12px; text-transform:uppercase; letter-spacing:0.04em; margin-bottom:4px;">Années extrêmes</div><div style="color:#111111; font-size:16px;">
+				<%= (dossier.annee_debut != null && dossier.annee_fin != null) ? (dossier.annee_debut + ' - ' + dossier.annee_fin) : (dossier.annee_debut != null ? dossier.annee_debut : dossier.annee_fin) %>
+			</div></div>
+			<% } %>
+			<% if (dossier.exemplaire) { %>
+			<div><div style="color:#16a34a; font-size:12px; text-transform:uppercase; letter-spacing:0.04em; margin-bottom:4px;">Exemplaire</div><div style="color:#111111; font-size:16px;"><%= dossier.exemplaire %></div></div>
+			<% } %>
+			<% if (dossier.date_creation) { %>
+			<div><div style="color:#16a34a; font-size:12px; text-transform:uppercase; letter-spacing:0.04em; margin-bottom:4px;">Date de création</div><div style="color:#111111; font-size:16px;"><%= new Date(dossier.date_creation).toLocaleDateString('fr-FR') %></div></div>
+			<% } %>
+			<div><div style="color:#16a34a; font-size:12px; text-transform:uppercase; letter-spacing:0.04em; margin-bottom:4px;">Date de communicabilité</div><div style="color:#111111; font-size:16px;"><%= dossier.date_communicabilite ? new Date(dossier.date_communicabilite).toLocaleDateString('fr-FR') : 'N/D' %></div></div>
+			<% if (dossier.date_elimination) { %>
+			<div><div style="color:#16a34a; font-size:12px; text-transform:uppercase; letter-spacing:0.04em; margin-bottom:4px;">Date d'élimination</div><div style="color:#111111; font-size:16px;"><%= new Date(dossier.date_elimination).toLocaleDateString('fr-FR') %></div></div>
+			<% } %>
+		</div>
+		<div style="margin-top:16px; text-align:right;">
+			<a href="<%= returnUrl || '/correspondant/dossiers' %>" style="background:#111111; color:#FFFFFF; padding:10px 16px; border-radius:8px; text-decoration:none; font-weight:600;">Retour à la liste</a>
+		</div>
+	</div>
+	
+	<!-- Section des documents -->
+	<div style="margin-top: 30px;">
+		<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+			<h3 style="color: #0F172A; margin: 0; font-size: 18px; font-weight: 600;">
+				<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-right: 8px; vertical-align: middle;">
+					<path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/>
+					<polyline points="14 2 14 8 20 8"/>
+					<line x1="16" y1="13" x2="8" y2="13"/>
+					<line x1="16" y1="17" x2="8" y2="17"/>
+					<line x1="10" y1="9" x2="8" y2="9"/>
+				</svg>
+				Documents associés (<%= documents ? documents.length : 0 %>)
+			</h3>
+		</div>
+
+		<% if (ajoutDoc) { %>
+			<!-- Formulaire inline d'ajout de document -->
+			<div style="background:#17A2B7; padding:16px; border-radius:8px; border:2px solid #0d6efd; margin-bottom:16px;">
+				<form method="post" action="/correspondant/dossiers/<%= dossier.id_dossier %>/documents" enctype="multipart/form-data" style="display:grid; gap:12px;">
+					<div style="display:grid; grid-template-columns: 1fr 1fr; gap:12px; align-items:end;">
+						<div>
+							<label for="intitule_document" style="display:block; margin-bottom:6px; font-weight:600; color:#0F172A;">Titre du document *</label>
+							<input type="text" id="intitule_document" name="intitule_document" required style="width:100%; padding:8px 12px; border:1px solid #DDDDDD; border-radius:6px;" />
+						</div>
+						<div>
+							<label for="fichier_associe" style="display:block; margin-bottom:6px; font-weight:600; color:#0F172A;">Fichier (optionnel)</label>
+							<input type="file" id="fichier_associe" name="fichier_associe" accept=".pdf,.doc,.docx,.txt,.jpg,.jpeg,.png,.gif" style="width:100%; padding:8px 12px; border:1px solid #DDDDDD; border-radius:6px; background:#FFFFFF;" />
+						</div>
+					</div>
+					<div style="text-align:right; margin-top:4px;">
+						<button type="submit" style="background:#FFFFFF; color:#0F172A; border:2px solid #0d6efd; padding:8px 16px; border-radius:6px; font-weight:600;">Ajouter</button>
+					</div>
+				</form>
+			</div>
+		<% } %>
+		
+		<% if (documents && documents.length > 0) { %>
+			
+			<div style="background: #17A2B7; padding: 16px; border-radius: 8px; border: 2px solid #0d6efd;">
+				<div style="display: grid; gap: 12px;">
+					<% documents.forEach(function(doc) { %>
+						<div style="background: #FFFFFF; padding: 12px; border-radius: 6px; border: 1px solid #e5e7eb; display: flex; align-items: center; justify-content: space-between;">
+							<div style="flex: 1;">
+								<div style="font-weight: 600; color: #0F172A; margin-bottom: 4px;">
+									<%= doc.intitule_document %>
+								</div>
+								<% if (doc.fichier_associe) { %>
+									<div style="font-size: 14px; color: #6b7280; margin-bottom: 4px;">
+										Fichier: <%= doc.fichier_associe %>
+									</div>
+								<% } %>
+								<div style="font-size: 12px; color: #9ca3af;">
+									Document #<%= doc.id_document %>
+								</div>
+							</div>
+							<div style="display: flex; gap: 8px; align-items: center;">
+							<% if (doc.extension && voirDoc) { %>
+									<a href="/correspondant/documents/<%= doc.id_document %>" 
+									   target="_blank" 
+									   style="background: #0d6efd; color: white; padding: 8px 16px; border-radius: 4px; text-decoration: none; font-size: 14px; font-weight: 500; display: inline-flex; align-items: center; gap: 6px; transition: background-color 0.2s ease;"
+									   onmouseover="this.style.backgroundColor='#0b5ed7'"
+									   onmouseout="this.style.backgroundColor='#0d6efd'">
+										<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+											<path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/>
+											<polyline points="14 2 14 8 20 8"/>
+											<line x1="16" y1="13" x2="8" y2="13"/>
+											<line x1="16" y1="17" x2="8" y2="17"/>
+											<line x1="10" y1="9" x2="8" y2="9"/>
+										</svg>
+										Visualiser
+									</a>
+								<% } else if (!doc.extension) { %>
+									<span style="color: #6b7280; font-size: 14px; font-style: italic;">
+										Aucun fichier
+									</span>
+								<% } %>
+								<% if (supprDoc) { %>
+									<form method="POST" action="/correspondant/dossiers/<%= dossier.id_dossier %>/documents/<%= doc.id_document %>/delete" style="display:inline; margin:0; padding:0;">
+										<button type="submit" 
+										        style="background: #dc2626; color: white; padding: 8px 12px; border: none; border-radius: 4px; font-size: 14px; font-weight: 500; display: inline-flex; align-items: center; gap: 6px; cursor: pointer; transition: background-color 0.2s ease;"
+										        onmouseover="this.style.backgroundColor='#b91c1c'"
+										        onmouseout="this.style.backgroundColor='#dc2626'"
+										        title="Supprimer le document">
+											<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+												<polyline points="3,6 5,6 21,6"/>
+												<path d="m19,6v14a2,2 0 0,1 -2,2H7a2,2 0 0,1 -2,-2V6m3,0V4a2,2 0 0,1 2,-2h4a2,2 0 0,1 2,2v2"/>
+												<line x1="10" y1="11" x2="10" y2="17"/>
+												<line x1="14" y1="11" x2="14" y2="17"/>
+											</svg>
+										</button>
+									</form>
+								<% } %>
+							</div>
+						</div>
+					<% }); %>
+				</div>
+			</div>
+		</div>
+	<% } else { %>
+		<div style="margin-top: 30px;">
+			<div style="background: #f8f9fa; padding: 20px; border-radius: 8px; border: 1px solid #e5e7eb; text-align: center; color: #6b7280;">
+				<svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" style="margin: 0 auto 12px; opacity: 0.5;">
+					<path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/>
+					<polyline points="14 2 14 8 20 8"/>
+					<line x1="16" y1="13" x2="8" y2="13"/>
+					<line x1="16" y1="17" x2="8" y2="17"/>
+					<line x1="10" y1="9" x2="8" y2="9"/>
+				</svg>
+				<p style="margin: 0; font-size: 16px;">Aucun document associé à ce dossier</p>
+			</div>
+		</div>
+	<% } %>
+	
+	<div class="form-actions" style="margin-top: 30px;">
+		<a class="btn secondary" href="<%= returnUrl || '/correspondant/dossiers' %>">Retour</a>
+	</div>
+</section>
+
+<!-- suppression du JS inline: on utilise un vrai formulaire POST pour la suppression -->
+

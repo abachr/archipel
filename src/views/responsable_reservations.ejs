@@ -1,0 +1,61 @@
+<section>
+    <h2>Réservations</h2>
+	<% if (!reservations || !reservations.length) { %>
+		<p class="muted">Aucune réservation en cours.</p>
+	<% } else { %>
+		<table class="table">
+			<thead>
+				<tr>
+					<th>Date</th>
+					<th>#Dossier</th>
+					<th>UC</th>
+					<th>Objet</th>
+					<th>Entité</th>
+					<th>Demandeur</th>
+					<th>Commentaire</th>
+                    <th>Actions</th>
+				</tr>
+			</thead>
+			<tbody>
+				<% (reservations||[]).forEach(r => { %>
+					<tr>
+						<td><%= (function(v){ try { if(!v) return ''; if (typeof v === 'string') { return v.replace('T',' ').slice(0,16); } return new Date(v).toLocaleString('fr-FR'); } catch(e) { return String(v).slice(0,16); } })(r.date_reservation) %></td>
+                        <td><a href="/responsable/dossiers/<%= r.id_dossier %>">#<%= r.id_dossier %></a></td>
+						<td><%= r.numero_uc %></td>
+						<td><%= r.objet %></td>
+						<td><%= r.entite %></td>
+						<td><%= r.demandeur %></td>
+						<td><%= r.commentaire || '' %></td>
+                        <td style="display:flex; gap:8px;">
+                            <form method="post" action="/responsable/reservations/annuler" class="js-annuler-res">
+                                <input type="hidden" name="id_reservation" value="<%= r.id_reservation %>" />
+                                <button class="btn secondary" type="submit">Annuler</button>
+                            </form>
+                        </td>
+					</tr>
+				<% }) %>
+			</tbody>
+        </table>
+        <script nonce="<%= nonce %>">
+        (function(){
+            var forms = document.querySelectorAll('.js-annuler-res');
+            forms.forEach(function(f){
+                f.addEventListener('submit', function(e){
+                    if(!confirm('Annuler la réservation ?')) { e.preventDefault(); }
+                });
+            });
+        })();
+        </script>
+	<% } %>
+</section>
+
+
+
+
+
+
+
+
+
+
+

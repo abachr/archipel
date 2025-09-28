@@ -1,0 +1,960 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Documents du dossier - LogArchives</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* Reset et styles de base */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        
+        body {
+            background: #1a1d23 !important;
+            color: #1f2937 !important;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
+            line-height: 1.6;
+            margin: 0 !important;
+            padding: 0 !important;
+        }
+        
+        /* Container principal */
+        .document-management {
+            background: #1a1d23 !important;
+            color: #1f2937 !important;
+            padding: 24px !important;
+            min-height: 100vh !important;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        
+        /* Header moderne */
+        .page-header-modern {
+            background: #ffffff !important;
+            border-radius: 16px !important;
+            padding: 32px !important;
+            margin-bottom: 32px !important;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05) !important;
+            border: 1px solid #e5e7eb !important;
+            position: relative !important;
+        }
+        
+        .page-header-modern::before {
+            content: '' !important;
+            position: absolute !important;
+            top: 0 !important;
+            left: 0 !important;
+            right: 0 !important;
+            height: 4px !important;
+            background: linear-gradient(90deg, #3b82f6, #10b981, #f59e0b) !important;
+        }
+        
+        .header-content {
+            display: flex !important;
+            justify-content: space-between !important;
+            align-items: center !important;
+            flex-wrap: wrap !important;
+            gap: 24px !important;
+            position: relative !important;
+            z-index: 1 !important;
+        }
+        
+        .page-title {
+            font-size: 1.875rem !important;
+            font-weight: 700 !important;
+            color: #111827 !important;
+            margin: 0 0 8px 0 !important;
+            display: flex !important;
+            align-items: center !important;
+            gap: 12px !important;
+        }
+        
+        .page-subtitle {
+            font-size: 1.125rem !important;
+            color: #6b7280 !important;
+            margin: 0 !important;
+        }
+        
+        /* Boutons modernes */
+        .btn {
+            display: inline-flex !important;
+            align-items: center !important;
+            gap: 8px !important;
+            padding: 12px 20px !important;
+            border: none !important;
+            border-radius: 8px !important;
+            font-size: 0.875rem !important;
+            font-weight: 600 !important;
+            text-decoration: none !important;
+            cursor: pointer !important;
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1) !important;
+            position: relative !important;
+            overflow: hidden !important;
+        }
+        
+        .btn-outline {
+            background: transparent !important;
+            color: #6b7280 !important;
+            border: 2px solid #e5e7eb !important;
+        }
+        
+        .btn-outline:hover {
+            background: #f8f9fa !important;
+            border-color: #3b82f6 !important;
+            color: #3b82f6 !important;
+            transform: translateY(-1px) !important;
+        }
+        
+        .btn-primary {
+            background: #3b82f6 !important;
+            color: #ffffff !important;
+            box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05) !important;
+        }
+        
+        .btn-primary:hover {
+            background: #2563eb !important;
+            transform: translateY(-1px) !important;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06) !important;
+        }
+        
+        .btn-danger {
+            background: #ef4444 !important;
+            color: #ffffff !important;
+            box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05) !important;
+        }
+        
+        .btn-danger:hover {
+            background: #dc2626 !important;
+            transform: translateY(-1px) !important;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06) !important;
+        }
+        
+        .btn-small {
+            padding: 8px 16px !important;
+            font-size: 0.75rem !important;
+        }
+        
+        .btn-large {
+            padding: 16px 32px !important;
+            font-size: 1.125rem !important;
+        }
+        
+        /* Cartes d'information */
+        .dossier-info-card {
+            background: #ffffff !important;
+            border-radius: 16px !important;
+            padding: 32px !important;
+            margin-bottom: 32px !important;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05) !important;
+            border: 1px solid #e5e7eb !important;
+            position: relative !important;
+        }
+        
+        .dossier-info-card::before {
+            content: '' !important;
+            position: absolute !important;
+            top: 0 !important;
+            left: 0 !important;
+            right: 0 !important;
+            height: 3px !important;
+            background: linear-gradient(90deg, #10b981, #3b82f6) !important;
+        }
+        
+        .dossier-header {
+            display: flex !important;
+            align-items: center !important;
+            gap: 24px !important;
+            margin-bottom: 24px !important;
+            padding-bottom: 24px !important;
+            border-bottom: 1px solid #f3f4f6 !important;
+        }
+        
+        .dossier-title {
+            font-size: 1.5rem !important;
+            font-weight: 700 !important;
+            color: #111827 !important;
+            margin: 0 0 8px 0 !important;
+        }
+        
+        .dossier-object {
+            font-size: 1.125rem !important;
+            color: #6b7280 !important;
+            margin: 0 !important;
+        }
+        
+        .status-badge {
+            padding: 8px 16px !important;
+            border-radius: 20px !important;
+            font-size: 0.75rem !important;
+            font-weight: 600 !important;
+            text-transform: uppercase !important;
+            letter-spacing: 0.5px !important;
+        }
+        
+        .status-pos {
+            background: #d1fae5 !important;
+            color: #065f46 !important;
+        }
+        
+        .status-n {
+            background: #fef3c7 !important;
+            color: #92400e !important;
+        }
+        
+        .dossier-meta {
+            display: grid !important;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)) !important;
+            gap: 24px !important;
+        }
+        
+        .meta-item {
+            display: flex !important;
+            flex-direction: column !important;
+            gap: 4px !important;
+        }
+        
+        .meta-label {
+            font-size: 0.75rem !important;
+            font-weight: 600 !important;
+            color: #6b7280 !important;
+            text-transform: uppercase !important;
+            letter-spacing: 0.5px !important;
+        }
+        
+        .meta-value {
+            font-size: 1rem !important;
+            color: #111827 !important;
+            font-weight: 500 !important;
+        }
+        
+        /* Cartes d'ajout de document */
+        .add-document-card {
+            background: #ffffff !important;
+            border-radius: 16px !important;
+            margin-bottom: 32px !important;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05) !important;
+            border: 1px solid #e5e7eb !important;
+            overflow: hidden !important;
+        }
+        
+        .card-header {
+            background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%) !important;
+            padding: 24px !important;
+            border-bottom: 1px solid #e5e7eb !important;
+            display: flex !important;
+            align-items: center !important;
+            gap: 16px !important;
+        }
+        
+        .card-body {
+            padding: 32px !important;
+        }
+        
+        /* Formulaire moderne */
+        .modern-form {
+            display: flex !important;
+            flex-direction: column !important;
+            gap: 32px !important;
+        }
+        
+        .form-group {
+            display: flex !important;
+            flex-direction: column !important;
+            gap: 8px !important;
+        }
+        
+        .form-label {
+            display: flex !important;
+            align-items: center !important;
+            gap: 8px !important;
+            font-weight: 600 !important;
+            color: #111827 !important;
+            font-size: 0.875rem !important;
+        }
+        
+        .form-input {
+            padding: 12px 16px !important;
+            border: 2px solid #e5e7eb !important;
+            border-radius: 8px !important;
+            font-size: 1rem !important;
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1) !important;
+            background: #ffffff !important;
+            color: #111827 !important;
+        }
+        
+        .form-input:focus {
+            outline: none !important;
+            border-color: #3b82f6 !important;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1) !important;
+        }
+        
+        /* Zone de téléchargement */
+        .file-upload-area {
+            position: relative !important;
+            border: 2px dashed #e5e7eb !important;
+            border-radius: 12px !important;
+            padding: 48px 24px !important;
+            text-align: center !important;
+            background: #fafbfc !important;
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1) !important;
+            cursor: pointer !important;
+        }
+        
+        .file-upload-area:hover {
+            border-color: #3b82f6 !important;
+            background: #f8fafc !important;
+        }
+        
+        .file-upload-area.dragover {
+            border-color: #3b82f6 !important;
+            background: rgba(59, 130, 246, 0.05) !important;
+        }
+        
+        .upload-icon {
+            font-size: 3rem !important;
+            margin-bottom: 16px !important;
+            color: #3b82f6 !important;
+        }
+        
+        .upload-title {
+            display: block !important;
+            font-size: 1.125rem !important;
+            font-weight: 600 !important;
+            color: #111827 !important;
+            margin-bottom: 4px !important;
+        }
+        
+        .upload-subtitle {
+            display: block !important;
+            font-size: 0.875rem !important;
+            color: #6b7280 !important;
+        }
+        
+        .file-input {
+            position: absolute !important;
+            top: 0 !important;
+            left: 0 !important;
+            width: 100% !important;
+            height: 100% !important;
+            opacity: 0 !important;
+            cursor: pointer !important;
+        }
+        
+        .file-info {
+            display: flex !important;
+            justify-content: space-between !important;
+            margin-top: 12px !important;
+            font-size: 0.75rem !important;
+            color: #6b7280 !important;
+        }
+        
+        /* Section des documents */
+        .documents-section {
+            background: #ffffff !important;
+            border-radius: 16px !important;
+            padding: 32px !important;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05) !important;
+            border: 1px solid #e5e7eb !important;
+        }
+        
+        .section-header {
+            display: flex !important;
+            justify-content: space-between !important;
+            align-items: center !important;
+            margin-bottom: 32px !important;
+            padding-bottom: 16px !important;
+            border-bottom: 2px solid #f3f4f6 !important;
+        }
+        
+        .section-title {
+            display: flex !important;
+            align-items: center !important;
+            gap: 12px !important;
+            margin: 0 !important;
+            font-size: 1.25rem !important;
+            font-weight: 600 !important;
+            color: #111827 !important;
+        }
+        
+        .count-badge {
+            background: #3b82f6 !important;
+            color: #ffffff !important;
+            padding: 6px 12px !important;
+            border-radius: 20px !important;
+            font-size: 0.75rem !important;
+            font-weight: 600 !important;
+            min-width: 30px !important;
+            text-align: center !important;
+        }
+        
+        /* Grille de documents */
+        .documents-grid {
+            display: grid !important;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr)) !important;
+            gap: 24px !important;
+        }
+        
+        .document-card {
+            background: #f8f9fa !important;
+            border: 1px solid #e5e7eb !important;
+            border-radius: 12px !important;
+            padding: 24px !important;
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1) !important;
+            position: relative !important;
+            overflow: hidden !important;
+        }
+        
+        .document-card:hover {
+            transform: translateY(-2px) !important;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05) !important;
+            border-color: #3b82f6 !important;
+        }
+        
+        .document-header {
+            display: flex !important;
+            align-items: center !important;
+            gap: 16px !important;
+            margin-bottom: 16px !important;
+        }
+        
+        .document-title h4 {
+            margin: 0 !important;
+            font-size: 1.125rem !important;
+            font-weight: 600 !important;
+            color: #111827 !important;
+            line-height: 1.3 !important;
+        }
+        
+        .file-info {
+            display: flex !important;
+            justify-content: space-between !important;
+            align-items: center !important;
+            background: #ffffff !important;
+            padding: 12px 16px !important;
+            border-radius: 8px !important;
+            border: 1px solid #e5e7eb !important;
+        }
+        
+        .download-link {
+            display: flex !important;
+            align-items: center !important;
+            gap: 6px !important;
+            color: #3b82f6 !important;
+            text-decoration: none !important;
+            font-size: 0.875rem !important;
+            font-weight: 500 !important;
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1) !important;
+        }
+        
+        .download-link:hover {
+            color: #2563eb !important;
+            text-decoration: underline !important;
+        }
+        
+        .no-file {
+            background: #f8f9fa !important;
+            padding: 12px 16px !important;
+            border-radius: 8px !important;
+            text-align: center !important;
+            border: 1px dashed #e5e7eb !important;
+        }
+        
+        .document-actions {
+            display: flex !important;
+            justify-content: flex-end !important;
+        }
+        
+        /* État vide */
+        .empty-state {
+            text-align: center !important;
+            padding: 64px 24px !important;
+            color: #6b7280 !important;
+        }
+        
+        .empty-icon {
+            font-size: 4rem !important;
+            margin-bottom: 24px !important;
+            opacity: 0.5 !important;
+        }
+        
+        .empty-state h4 {
+            font-size: 1.25rem !important;
+            font-weight: 600 !important;
+            margin: 0 0 12px 0 !important;
+            color: #111827 !important;
+        }
+        
+        .empty-state p {
+            font-size: 1rem !important;
+            line-height: 1.5 !important;
+            margin: 0 !important;
+        }
+        
+        /* Actions du formulaire */
+        .form-actions {
+            display: flex !important;
+            justify-content: flex-end !important;
+            padding-top: 16px !important;
+            border-top: 1px solid #e5e7eb !important;
+        }
+        
+        /* Utilitaires */
+        .muted {
+            color: #6b7280 !important;
+        }
+        
+        .text-center {
+            text-align: center !important;
+        }
+        
+        /* Responsive */
+        @media (max-width: 768px) {
+            .document-management {
+                padding: 16px !important;
+            }
+            
+            .header-content {
+                flex-direction: column !important;
+                text-align: center !important;
+            }
+            
+            .dossier-header {
+                flex-direction: column !important;
+                text-align: center !important;
+                gap: 16px !important;
+            }
+            
+            .dossier-meta {
+                grid-template-columns: 1fr !important;
+            }
+            
+            .documents-grid {
+                grid-template-columns: 1fr !important;
+            }
+        }
+    </style>
+</head>
+<body>
+<section class="document-management">
+	<!-- Header avec navigation -->
+	<div class="page-header-modern">
+		<div class="header-content">
+			<div class="header-left">
+				<h1 class="page-title">
+					<span class="icon">📁</span>
+					Documents du dossier
+				</h1>
+				<p class="page-subtitle">Gérez les documents associés à ce dossier</p>
+			</div>
+			<div class="header-actions">
+				<a class="btn btn-outline" href="/correspondant/associer-documents">
+					<span class="icon">←</span>
+					Retour à la recherche
+				</a>
+			</div>
+		</div>
+	</div>
+
+	<!-- Informations du dossier - Design moderne -->
+	<div class="dossier-info-card">
+		<div class="dossier-header">
+			<div class="dossier-icon">📋</div>
+			<div class="dossier-details">
+				<h3 class="dossier-title">Dossier <%= dossier.numero_uc %></h3>
+				<p class="dossier-object"><%= dossier.objet %></p>
+			</div>
+			<div class="dossier-status">
+				<span class="status-badge status-<%= dossier.statut.toLowerCase() %>"><%= dossier.statut %></span>
+			</div>
+		</div>
+		<div class="dossier-meta">
+			<div class="meta-item">
+				<span class="meta-label">Entité</span>
+				<span class="meta-value"><%= dossier.entite %></span>
+			</div>
+			<div class="meta-item">
+				<span class="meta-label">Classe</span>
+				<span class="meta-value"><%= dossier.code_classe %> - <%= dossier.classe_intitule %></span>
+			</div>
+		</div>
+	</div>
+
+	<!-- Messages de succès/erreur -->
+	<% if (typeof success !== 'undefined' && success) { %>
+		<% 
+			let message = ''
+			switch(success) {
+				case 'document_ajoute': message = 'Document ajouté avec succès'; break
+				case 'document_modifie': message = 'Document modifié avec succès'; break
+				case 'document_supprime': message = 'Document supprimé avec succès'; break
+				default: message = 'Opération réussie'
+			}
+		%>
+		<div class="alert" style="background: #0f2a1d; border-color: var(--green); color: var(--green); margin-bottom: 16px;">
+			<%= message %>
+		</div>
+	<% } %>
+
+	<% if (typeof error !== 'undefined' && error) { %>
+		<% 
+			let message = ''
+			switch(error) {
+				case 'dossier_non_trouve': message = 'Dossier non trouvé ou non accessible'; break
+				case 'document_non_trouve': message = 'Document non trouvé'; break
+				default: message = 'Une erreur est survenue'
+			}
+		%>
+		<div class="alert" style="background: #1f1111; border-color: #ff6b6b; color: #ff6b6b; margin-bottom: 16px;">
+			<%= message %>
+		</div>
+	<% } %>
+
+	<!-- Formulaire d'ajout de document - Design moderne -->
+	<div class="add-document-card">
+		<div class="card-header">
+			<div class="header-icon">➕</div>
+			<div class="header-text">
+				<h3>Ajouter un document</h3>
+				<p>Associez un nouveau document à ce dossier</p>
+			</div>
+		</div>
+		<div class="card-body">
+			<form method="post" action="/correspondant/dossiers/<%= dossier.id_dossier %>/documents" enctype="multipart/form-data" class="modern-form">
+				<div class="form-group">
+					<label for="intitule_document" class="form-label">
+						<span class="label-icon">📝</span>
+						Intitulé du document
+						<span class="required">*</span>
+					</label>
+					<input type="text" 
+						   id="intitule_document" 
+						   name="intitule_document" 
+						   required 
+						   maxlength="255" 
+						   placeholder="Ex: Contrat de marché, Facture, etc."
+						   class="form-input" />
+				</div>
+				
+				<div class="form-group">
+					<label for="fichier_associe" class="form-label">
+						<span class="label-icon">📎</span>
+						Fichier associé
+						<span class="optional">(optionnel)</span>
+					</label>
+					<div class="file-upload-area" id="fileUploadArea">
+						<div class="file-upload-content">
+							<div class="upload-icon">📁</div>
+							<div class="upload-text">
+								<span class="upload-title">Glissez-déposez un fichier ici</span>
+								<span class="upload-subtitle">ou cliquez pour sélectionner</span>
+							</div>
+						</div>
+						<input type="file" 
+							   id="fichier_associe" 
+							   name="fichier_associe" 
+							   accept=".pdf,.doc,.docx,.txt,.jpg,.jpeg,.png" 
+							   class="file-input" />
+					</div>
+					<div class="file-info">
+						<span class="file-formats">Formats acceptés: PDF, DOC, DOCX, TXT, JPG, PNG</span>
+						<span class="file-size">Taille max: 10MB</span>
+					</div>
+				</div>
+				
+				<div class="form-actions">
+					<button type="submit" class="btn btn-primary btn-large">
+						<span class="btn-icon">➕</span>
+						Ajouter le document
+					</button>
+				</div>
+			</form>
+		</div>
+	</div>
+
+	<!-- Liste des documents existants - Design moderne -->
+	<div class="documents-section">
+		<div class="section-header">
+			<h3 class="section-title">
+				<span class="icon">📄</span>
+				Documents du dossier
+			</h3>
+			<div class="document-count">
+				<span class="count-badge"><%= documents.length %></span>
+			</div>
+		</div>
+
+		<% if (documents.length > 0) { %>
+			<div class="documents-grid">
+				<% documents.forEach(doc => { %>
+					<div class="document-card">
+						<div class="document-header">
+							<div class="document-icon">
+								<% if (doc.fichier_associe) { %>
+									📎
+								<% } else { %>
+									📝
+								<% } %>
+							</div>
+							<div class="document-title">
+								<h4><%= doc.intitule_document %></h4>
+							</div>
+						</div>
+						
+						<div class="document-content">
+							<% if (doc.fichier_associe) { %>
+								<div class="file-info">
+									<span class="file-name">Fichier associé</span>
+									<a href="/uploads/documents/<%= doc.fichier_associe %>" 
+									   target="_blank" 
+									   class="download-link">
+										<span class="icon">⬇️</span>
+										Télécharger
+									</a>
+								</div>
+							<% } else { %>
+								<div class="no-file">
+									<span class="muted">Aucun fichier associé</span>
+								</div>
+							<% } %>
+						</div>
+
+						<div class="document-actions">
+							<form method="post" 
+								  action="/correspondant/dossiers/<%= dossier.id_dossier %>/documents/<%= doc.id_document %>/delete" 
+								  class="delete-form">
+								<button type="submit" class="btn btn-danger btn-small">
+									<span class="icon">🗑️</span>
+									Supprimer
+								</button>
+							</form>
+						</div>
+					</div>
+				<% }) %>
+			</div>
+		<% } else { %>
+			<div class="empty-state">
+				<div class="empty-icon">📄</div>
+				<h4>Aucun document</h4>
+				<p>Ce dossier ne contient encore aucun document.<br>Utilisez le formulaire ci-dessus pour en ajouter un.</p>
+			</div>
+		<% } %>
+	</div>
+</section>
+
+
+
+<script>
+// ===== INITIALISATION MODERNE DE LA PAGE =====
+document.addEventListener('DOMContentLoaded', function() {
+	console.log('=== INITIALISATION DE LA PAGE DE GESTION DES DOCUMENTS ===');
+	
+	// ===== GESTION DU TÉLÉCHARGEMENT DE FICHIER =====
+	const fileUploadArea = document.getElementById('fileUploadArea');
+	const fileInput = document.getElementById('fichier_associe');
+	
+	if (fileUploadArea && fileInput) {
+		// Drag & Drop
+		fileUploadArea.addEventListener('dragover', function(e) {
+			e.preventDefault();
+			fileUploadArea.classList.add('dragover');
+		});
+		
+		fileUploadArea.addEventListener('dragleave', function(e) {
+			e.preventDefault();
+			fileUploadArea.classList.remove('dragover');
+		});
+		
+		fileUploadArea.addEventListener('drop', function(e) {
+			e.preventDefault();
+			fileUploadArea.classList.remove('dragover');
+			
+			const files = e.dataTransfer.files;
+			if (files.length > 0) {
+				fileInput.files = files;
+				updateFileDisplay(files[0]);
+			}
+		});
+		
+		// Click pour sélectionner
+		fileUploadArea.addEventListener('click', function() {
+			fileInput.click();
+		});
+		
+		// Changement de fichier
+		fileInput.addEventListener('change', function(e) {
+			const file = e.target.files[0];
+			if (file) {
+				console.log('Fichier sélectionné:', file.name, file.size);
+				updateFileDisplay(file);
+			}
+		});
+	}
+	
+	// ===== MISE À JOUR DE L'AFFICHAGE DU FICHIER =====
+	function updateFileDisplay(file) {
+		const uploadContent = fileUploadArea.querySelector('.file-upload-content');
+		if (uploadContent) {
+			uploadContent.innerHTML = `
+				<div class="upload-icon">📎</div>
+				<div class="upload-text">
+					<span class="upload-title">${file.name}</span>
+					<span class="upload-subtitle">${formatFileSize(file.size)}</span>
+				</div>
+			`;
+		}
+	}
+	
+	// ===== FORMATAGE DE LA TAILLE DE FICHIER =====
+	function formatFileSize(bytes) {
+		if (bytes === 0) return '0 Bytes';
+		const k = 1024;
+		const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+		const i = Math.floor(Math.log(bytes) / Math.log(k));
+		return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+	}
+	
+	// ===== GESTION DE LA SUPPRESSION DE DOCUMENTS =====
+	const deleteForms = document.querySelectorAll('.delete-form');
+	deleteForms.forEach(function(form) {
+		form.addEventListener('submit', function(e) {
+			e.preventDefault();
+			
+			const button = form.querySelector('button[type="submit"]');
+			const documentCard = button.closest('.document-card');
+			const documentTitle = documentCard.querySelector('.document-title h4').textContent.trim();
+			
+			// Confirmation moderne
+			if (confirm(`Êtes-vous sûr de vouloir supprimer le document "${documentTitle}" ?\n\nCette action est irréversible.`)) {
+				// Animation de suppression
+				documentCard.style.transition = 'all 0.3s ease';
+				documentCard.style.transform = 'scale(0.95)';
+				documentCard.style.opacity = '0.5';
+				
+				// Désactiver le bouton
+				button.disabled = true;
+				button.innerHTML = '<span class="icon">⏳</span> Suppression...';
+				
+				// Soumettre le formulaire après un délai
+				setTimeout(() => {
+					form.submit();
+				}, 300);
+			}
+		});
+	});
+	
+	// ===== VALIDATION DU FORMULAIRE =====
+	const addForm = document.querySelector('.modern-form');
+	if (addForm) {
+		addForm.addEventListener('submit', function(e) {
+			const intituleInput = document.getElementById('intitule_document');
+			const fileInput = document.getElementById('fichier_associe');
+			
+			// Validation de l'intitulé
+			if (!intituleInput.value.trim()) {
+				e.preventDefault();
+				showNotification('Veuillez saisir un intitulé pour le document.', 'error');
+				intituleInput.focus();
+				return;
+			}
+			
+			// Validation du fichier (si fourni)
+			if (fileInput.files.length > 0) {
+				const file = fileInput.files[0];
+				const maxSize = 10 * 1024 * 1024; // 10MB
+				const allowedTypes = ['application/pdf', 'application/msword', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', 'text/plain', 'image/jpeg', 'image/png'];
+				
+				if (file.size > maxSize) {
+					e.preventDefault();
+					showNotification('Le fichier est trop volumineux. Taille maximum: 10MB', 'error');
+					return;
+				}
+				
+				if (!allowedTypes.includes(file.type)) {
+					e.preventDefault();
+					showNotification('Type de fichier non autorisé. Formats acceptés: PDF, DOC, DOCX, TXT, JPG, PNG', 'error');
+					return;
+				}
+			}
+			
+			// Animation de soumission
+			const submitButton = addForm.querySelector('button[type="submit"]');
+			submitButton.disabled = true;
+			submitButton.innerHTML = '<span class="icon">⏳</span> Ajout en cours...';
+		});
+	}
+	
+	// ===== NOTIFICATIONS =====
+	function showNotification(message, type = 'info') {
+		// Créer l'élément de notification
+		const notification = document.createElement('div');
+		notification.className = `notification notification-${type}`;
+		notification.innerHTML = `
+			<div class="notification-content">
+				<span class="notification-icon">${type === 'error' ? '❌' : 'ℹ️'}</span>
+				<span class="notification-message">${message}</span>
+			</div>
+		`;
+		
+		// Styles de la notification
+		notification.style.cssText = `
+			position: fixed;
+			top: 20px;
+			right: 20px;
+			background: ${type === 'error' ? '#dc3545' : '#17a2b8'};
+			color: white;
+			padding: 15px 20px;
+			border-radius: 8px;
+			box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+			z-index: 1000;
+			animation: slideInRight 0.3s ease;
+			max-width: 400px;
+		`;
+		
+		// Ajouter au DOM
+		document.body.appendChild(notification);
+		
+		// Supprimer après 5 secondes
+		setTimeout(() => {
+			notification.style.animation = 'slideOutRight 0.3s ease';
+			setTimeout(() => {
+				if (notification.parentNode) {
+					notification.parentNode.removeChild(notification);
+				}
+			}, 300);
+		}, 5000);
+	}
+	
+	// ===== ANIMATIONS CSS =====
+	const style = document.createElement('style');
+	style.textContent = `
+		@keyframes slideInRight {
+			from { transform: translateX(100%); opacity: 0; }
+			to { transform: translateX(0); opacity: 1; }
+		}
+		@keyframes slideOutRight {
+			from { transform: translateX(0); opacity: 1; }
+			to { transform: translateX(100%); opacity: 0; }
+		}
+		.notification-content {
+			display: flex;
+			align-items: center;
+			gap: 10px;
+		}
+		.notification-icon {
+			font-size: 1.2rem;
+		}
+		.notification-message {
+			font-weight: 500;
+		}
+	`;
+	document.head.appendChild(style);
+	
+	console.log('=== INITIALISATION TERMINÉE ===');
+});
+</script>
+</body>
+</html>

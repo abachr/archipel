@@ -1,0 +1,26 @@
+<section>
+	<h1>Importation de masse de pièces de dossiers</h1>
+	<div style="height:12px;"></div>
+	
+	<% if (typeof ok !== 'undefined' && ok) { %>
+		<div class="alert success">Import terminé avec succès.</div>
+	<% } %>
+	
+	<form method="post" enctype="multipart/form-data">
+		<div class="form-row">
+			<label for="file">Fichier CSV</label>
+			<input type="file" id="file" name="file" accept=".csv" required />
+			<p class="muted">Format attendu : titre, id_classe</p>
+		</div>
+		
+		<div class="form-actions">
+			<button type="submit" class="btn">Importer</button>
+			<a href="/pieces" class="btn secondary">Annuler</a>
+		</div>
+	</form>
+</section>
+
+
+
+
+

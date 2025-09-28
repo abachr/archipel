@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title><%= title %></title>
+	<link rel="stylesheet" href="/css/style.css">
+	<style>
+		.alert {
+			padding: 12px 16px;
+			border-radius: 6px;
+			margin-bottom: 16px;
+			border: 1px solid;
+		}
+
+		.alert.success {
+			background: #d4edda;
+			color: #155724;
+			border-color: #c3e6cb;
+		}
+
+		.alert.error {
+			background: #f8d7da;
+			color: #721c24;
+			border-color: #f5c6cb;
+		}
+
+		.form-section {
+			background: #17A2B7;
+			padding: 20px;
+			border-radius: 8px;
+			border: 2px solid #0d6efd;
+			margin-bottom: 24px;
+		}
+
+		.form-section h3 {
+			margin: 0 0 16px 0;
+			color: #0F172A;
+			font-size: 18px;
+			font-weight: 600;
+		}
+
+		.form-row {
+			margin-bottom: 16px;
+		}
+
+		.form-row label {
+			display: block;
+			font-weight: 600;
+			color: #0F172A;
+			margin-bottom: 6px;
+		}
+
+		.form-row input[type="text"],
+		.form-row input[type="file"] {
+			width: 100%;
+			padding: 8px 12px;
+			border: 1px solid #DDDDDD;
+			border-radius: 6px;
+			background: #ffffff;
+			color: #222222;
+		}
+
+		.form-actions {
+			text-align: right;
+			margin-top: 16px;
+		}
+
+		.btn {
+			background: #0d6efd;
+			color: white;
+			padding: 10px 20px;
+			border: none;
+			border-radius: 6px;
+			cursor: pointer;
+			font-weight: 600;
+			text-decoration: none;
+			display: inline-block;
+		}
+
+		.btn:hover {
+			background: #0b5ed7;
+		}
+
+		.btn.secondary {
+			background: #6c757d;
+		}
+
+		.btn.secondary:hover {
+			background: #5a6268;
+		}
+
+		.muted {
+			color: #6c757d;
+			font-size: 12px;
+		}
+	</style>
+</head>
+<body>
+	<header>
+		<nav>
+			<div class="nav-brand">
+				<h1>Archipel - Gestion des archives</h1>
+			</div>
+			<div class="nav-links">
+				<a href="/archiviste/dossiers">Dossiers</a>
+				<a href="/archiviste/sommaire">Sommaire</a>
+				<a href="/archiviste/prelevements">Prélèvements</a>
+				<a href="/archiviste/reservations">Réservations</a>
+				<a href="/archiviste/export">Export</a>
+				<a href="/archiviste/import">Import</a>
+				<a href="/archiviste/indicateurs">Indicateurs</a>
+				<a href="/profil">Mon profil</a>
+				<a href="/logout">Déconnexion</a>
+			</div>
+		</nav>
+	</header>
+
+	<main>
+		<section class="container">
+			<h2><%= title %></h2>
+			
+			<!-- Messages d'alerte -->
+			<% if (typeof success !== 'undefined' && success) { %>
+				<div class="alert success">
+					<%= success %>
+				</div>
+			<% } %>
+			
+			<% if (typeof error !== 'undefined' && error) { %>
+				<div class="alert error">
+					<%= error %>
+				</div>
+			<% } %>
+
+			<!-- Informations du dossier -->
+			<div style="background: #f8f9fa; padding: 16px; border-radius: 8px; margin-bottom: 24px; border: 1px solid #dee2e6;">
+				<h3 style="margin: 0 0 8px 0; color: #495057;">Dossier #<%= dossier.id_dossier %></h3>
+				<p style="margin: 0; color: #6c757d;"><strong>Objet:</strong> <%= dossier.objet %></p>
+			</div>
+
+			<!-- Formulaire d'ajout de document -->
+			<div class="form-section">
+				<h3>
+					<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-right: 8px; vertical-align: middle;">
+						<path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/>
+						<polyline points="14 2 14 8 20 8"/>
+						<line x1="16" y1="13" x2="8" y2="13"/>
+						<line x1="16" y1="17" x2="8" y2="17"/>
+						<line x1="10" y1="9" x2="8" y2="9"/>
+					</svg>
+					Ajouter un document
+				</h3>
+				<form method="post" action="/archiviste/dossiers/<%= dossier.id_dossier %>/documents" enctype="multipart/form-data">
+					<div class="form-row">
+						<label for="intitule_document">Titre du document *</label>
+						<input type="text" id="intitule_document" name="intitule_document" required placeholder="Ex: Facture, Contrat, Rapport..." />
+					</div>
+					<div class="form-row">
+						<label for="fichier">Fichier à uploader (optionnel)</label>
+						<input type="file" id="fichier" name="fichier" accept="*/*" />
+						<small class="muted">Taille maximale: 50MB. Le fichier sera renommé automatiquement avec un suffixe unique. Les caractères arabes et autres caractères Unicode sont préservés.</small>
+					</div>
+					<div class="form-actions">
+						<button type="submit" class="btn">Ajouter le document</button>
+					</div>
+				</form>
+			</div>
+
+			<!-- Liste des documents existants -->
+			<div class="documents-section">
+				<div style="background: #17A2B7; padding: 16px; border-radius: 8px; border: 2px solid #0d6efd; margin-bottom: 16px;">
+					<h3 style="margin: 0; color: #0F172A; font-size: 18px; font-weight: 600;">
+						<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-right: 8px; vertical-align: middle;">
+							<path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/>
+							<polyline points="14 2 14 8 20 8"/>
+							<line x1="16" y1="13" x2="8" y2="13"/>
+							<line x1="16" y1="17" x2="8" y2="17"/>
+							<line x1="10" y1="9" x2="8" y2="9"/>
+						</svg>
+						Documents associés (<%= documents.length %>)
+					</h3>
+				</div>
+				
+				<% if (!documents || !documents.length) { %>
+					<div style="background: #17A2B7; padding: 16px; border-radius: 8px; border: 2px solid #0d6efd; text-align: center;">
+						<h4 style="margin: 0 0 8px 0; color: #0F172A;">Aucun document associé à ce dossier</h4>
+						<p style="margin: 0; color: #0F172A;">Utilisez le formulaire ci-dessus pour ajouter le premier document.</p>
+					</div>
+				<% } else { %>
+					<div style="background: #17A2B7; padding: 16px; border-radius: 8px; border: 2px solid #0d6efd;">
+						<div style="display: grid; gap: 12px;">
+							<% documents.forEach(function(doc) { %>
+								<div style="background: #FFFFFF; padding: 12px; border-radius: 6px; border: 1px solid #e5e7eb; display: flex; align-items: center; justify-content: space-between;">
+									<div style="flex: 1;">
+										<div style="font-weight: 600; color: #0F172A; margin-bottom: 4px;">
+											<%= doc.intitule_document %>
+										</div>
+										<% if (doc.fichier_associe) { %>
+											<div style="font-size: 14px; color: #6b7280; margin-bottom: 4px;">
+												Fichier: <%= doc.fichier_associe %>
+											</div>
+										<% } %>
+										<div style="font-size: 12px; color: #9ca3af;">
+											Document #<%= doc.id_document %>
+										</div>
+									</div>
+									<div style="display: flex; gap: 8px; align-items: center;">
+										<% if (doc.extension) { %>
+											<a href="/archiviste/documents/<%= doc.id_document %>/download" 
+											   target="_blank" 
+											   style="background: #0d6efd; color: white; padding: 8px 12px; border: none; border-radius: 4px; font-size: 14px; font-weight: 500; display: inline-flex; align-items: center; gap: 6px; cursor: pointer; transition: background-color 0.2s ease; text-decoration: none;"
+											   onmouseover="this.style.backgroundColor='#0b5ed7'"
+											   onmouseout="this.style.backgroundColor='#0d6efd'"
+											   title="Visualiser le document">
+												<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+													<path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/>
+													<polyline points="14 2 14 8 20 8"/>
+													<line x1="16" y1="13" x2="8" y2="13"/>
+													<line x1="16" y1="17" x2="8" y2="17"/>
+													<line x1="10" y1="9" x2="8" y2="9"/>
+												</svg>
+												Visualiser
+											</a>
+										<% } else { %>
+											<span style="color: #6b7280; font-size: 14px; font-style: italic;">
+												Aucun fichier
+											</span>
+										<% } %>
+										
+										<form method="POST" action="/archiviste/dossiers/<%= dossier.id_dossier %>/documents/<%= doc.id_document %>/delete" style="display:inline; margin:0; padding:0;">
+											<button type="submit" 
+													style="background: #dc2626; color: white; padding: 8px 12px; border: none; border-radius: 4px; font-size: 14px; font-weight: 500; display: inline-flex; align-items: center; gap: 6px; cursor: pointer; transition: background-color 0.2s ease;"
+													onmouseover="this.style.backgroundColor='#b91c1c'"
+													onmouseout="this.style.backgroundColor='#dc2626'"
+													title="Supprimer le document">
+												<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+													<polyline points="3,6 5,6 21,6"/>
+													<path d="m19,6v14a2,2 0 0,1 -2,2H7a2,2 0 0,1 -2,-2V6m3,0V4a2,2 0 0,1 2,-2h4a2,2 0 0,1 2,2v2"/>
+													<line x1="10" y1="11" x2="10" y2="17"/>
+													<line x1="14" y1="11" x2="14" y2="17"/>
+												</svg>
+												Supprimer
+											</button>
+										</form>
+									</div>
+								</div>
+							<% }) %>
+						</div>
+					</div>
+				<% } %>
+			</div>
+		</section>
+
+		<!-- Boutons de navigation -->
+		<div style="margin-top: 32px; display: flex; gap: 12px; justify-content: center;">
+			<a href="/archiviste/dossiers" class="btn secondary">Retour à la liste des dossiers</a>
+			<a href="/archiviste/dossiers/<%= dossier.id_dossier %>" class="btn">Voir le dossier</a>
+		</div>
+	</main>
+</body>
+</html>

@@ -1,0 +1,122 @@
+<div class="page-header">
+	<h2>Classes de dossiers</h2>
+	<a class="btn" href="/classes/new">Nouvelle classe</a>
+</div>
+
+<% if (typeof errorMessage !== 'undefined' && errorMessage) { %>
+	<div class="alert alert-error">
+		<%= errorMessage %>
+	</div>
+<% } %>
+
+<form method="get" action="/classes" class="form" style="margin: 12px 0; display:flex; gap:8px; align-items:center; flex-wrap:wrap; background:#17A2B7; padding:12px; border-radius:8px; border:2px solid #0d6efd;">
+	<label for="entite" class="sr-only">Filtrer par entité</label>
+	<select id="entite" name="entite">
+		<option value="">-- Toutes les entités --</option>
+		<% (entiteOptions || []).forEach(function(nc){ %>
+			<option value="<%= nc %>" <%= (filters && filters.entite === nc) ? 'selected' : '' %>><%= nc %></option>
+		<% }) %>
+	</select>
+
+	<label for="code" class="sr-only">Filtrer par code</label>
+	<select id="code" name="code">
+		<option value="">-- Tous les codes --</option>
+		<% (codeOptions || []).forEach(function(cd){ %>
+			<option value="<%= cd %>" <%= (filters && filters.code === cd) ? 'selected' : '' %>><%= cd %></option>
+		<% }) %>
+	</select>
+
+	<label for="intitule" class="sr-only">Intitulé contient</label>
+	<input id="intitule" name="intitule" type="text" value="<%= (filters && filters.intitule) ? filters.intitule : '' %>" placeholder="Intitulé contient..." />
+
+	<button type="submit" class="btn" style="background:#FFFFFF; color:#0F172A; border:2px solid #0d6efd;">Rechercher</button>
+	<button type="submit" class="btn" formaction="/classes/export" style="background:#FFFFFF; color:#0F172A; border:2px solid #0d6efd; margin-left:auto;">Exporter résultats</button>
+	<% if (filters && (filters.entite || filters.code || filters.intitule)) { %>
+		<a class="link" href="/classes">Réinitialiser</a>
+	<% } %>
+</form>
+<table class="table">
+	<thead>
+		<tr>
+			<th>Entité</th>
+			<th>Code</th>
+			<th>Intitulé</th>
+			<th>Durée (années)</th>
+			<th>Sort final</th>
+			<th>Actions</th>
+		</tr>
+	</thead>
+	<tbody>
+		<% if (classes && classes.length) { %>
+			<% classes.forEach(c => { %>
+				<tr>
+					<td><%= c.entite %></td>
+					<td><%= c.code_classe %></td>
+					<td><%= c.intitule %></td>
+					<td><%= c.duree_conservation %></td>
+					<td><%= c.sort_final %></td>
+					<td>
+						<a class="icon-btn" href="/classes/<%= c.id_classe %>/edit" title="Modifier">
+							<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+						</a>
+						<form method="post" action="/classes/<%= c.id_classe %>/delete" style="display:inline-block" class="delete-classe-form" data-code="<%= c.code_classe %>" data-entite="<%= c.entite %>">
+							<button class="icon-btn danger" type="submit" title="Supprimer" aria-label="Supprimer">
+								<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+							</button>
+						</form>
+					</td>
+				</tr>
+			<% }) %>
+		<% } else { %>
+			<tr><td colspan="6">Aucune classe</td></tr>
+		<% } %>
+	</tbody>
+</table>
+
+<div id="confirmDeleteClasseModal" class="modal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.5); z-index:1000; align-items:center; justify-content:center;">
+  <div class="modal-content" style="background:#fff; border-radius:8px; width:90%; max-width:420px; box-shadow:0 4px 20px rgba(0,0,0,0.3); overflow:hidden;">
+    <div class="modal-header" style="display:flex; align-items:center; justify-content:space-between; padding:16px; border-bottom:1px solid #e5e7eb;">
+      <h3 style="margin:0; font-size:16px; color:#111827;">Confirmer la suppression</h3>
+      <button id="closeDeleteClasseModal" class="modal-close" aria-label="Fermer" style="background:none; border:none; font-size:20px; cursor:pointer; color:#6b7280;">&times;</button>
+    </div>
+    <div class="modal-body" style="padding:16px;">
+      <p id="deleteClasseMessage" style="margin:0; color:#374151;">Voulez-vous supprimer cette classe ?</p>
+    </div>
+    <div class="modal-footer" style="display:flex; justify-content:flex-end; gap:8px; padding:16px; border-top:1px solid #e5e7eb;">
+      <button id="cancelDeleteClasse" class="btn secondary">Annuler</button>
+      <button id="confirmDeleteClasse" class="btn danger">Supprimer</button>
+    </div>
+  </div>
+  <style>
+    .btn.danger { background:#dc2626; color:#fff; }
+    .btn.danger:hover { background:#b91c1c; }
+  </style>
+</div>
+
+<script nonce="<%= nonce %>">
+(function(){
+  var modal = document.getElementById('confirmDeleteClasseModal');
+  var closeBtn = document.getElementById('closeDeleteClasseModal');
+  var cancelBtn = document.getElementById('cancelDeleteClasse');
+  var confirmBtn = document.getElementById('confirmDeleteClasse');
+  var msg = document.getElementById('deleteClasseMessage');
+  var pendingForm = null;
+
+  function openModal(text, form){ msg.textContent = text; pendingForm = form; modal.style.display = 'flex'; }
+  function closeModal(){ modal.style.display = 'none'; pendingForm = null; }
+
+  document.querySelectorAll('.delete-classe-form').forEach(function(f){
+    f.addEventListener('submit', function(e){
+      e.preventDefault();
+      var code = f.getAttribute('data-code') || '';
+      var entite = f.getAttribute('data-entite') || '';
+      openModal("Voulez-vous supprimer la classe \"" + code + "\" de l'entité \"" + entite + "\" ?", f);
+    });
+  });
+
+  if (closeBtn) closeBtn.addEventListener('click', closeModal);
+  if (cancelBtn) cancelBtn.addEventListener('click', closeModal);
+  modal.addEventListener('click', function(e){ if(e.target === modal) closeModal(); });
+  if (confirmBtn) confirmBtn.addEventListener('click', function(){ if (pendingForm) { pendingForm.submit(); closeModal(); } });
+})();
+</script>

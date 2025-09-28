@@ -1,0 +1,200 @@
+<div class="container">
+	<div class="page-header">
+		<h2>📄 Pièces du dossier</h2>
+	</div>
+
+	<!-- Informations du dossier -->
+	<div class="info-card" style="background: #ffffff; border: 1px solid #DDDDDD; border-radius: 12px; padding: 20px; margin-bottom: 20px;">
+		<table style="width: 100%; border-collapse: collapse;">
+			<tbody>
+				<tr>
+					<td><strong>ID Dossier</strong></td>
+					<td><%= dossier.id_dossier %></td>
+					<td><strong>UC</strong></td>
+					<td><%= dossier.uc %></td>
+				</tr>
+				<tr>
+					<td><strong>Objet</strong></td>
+					<td><%= dossier.objet %></td>
+					<td><strong>Entité</strong></td>
+					<td><%= dossier.nom_court %></td>
+				</tr>
+				<tr>
+					<td><strong>Classe</strong></td>
+					<td><%= dossier.code_classe %> — <%= dossier.intitule_classe %></td>
+					<td><strong>Années</strong></td>
+					<td><%= dossier.annee_debut %> - <%= dossier.annee_fin %></td>
+				</tr>
+				<tr>
+					<td><strong>Statut</strong></td>
+					<td><%= dossier.statut %></td>
+					<td><strong>Date élimination</strong></td>
+					<td><%= (function(v){ if(!v) return '-'; if (typeof v === 'string') { return v.slice(0,10); } try { var y=v.getFullYear(); var m=String(v.getMonth()+1).padStart(2,'0'); var d=String(v.getDate()).padStart(2,'0'); return y+'-'+m+'-'+d; } catch(e) { return String(v).slice(0,10); } })(dossier.date_elimination) %></td>
+				</tr>
+				<tr>
+					<td><strong>Exemplaire</strong></td>
+					<td><%= dossier.exemplaire %></td>
+					<td></td>
+					<td></td>
+				</tr>
+			</tbody>
+		</table>
+	</div>
+
+	<!-- Formulaire de gestion des pièces -->
+	<div class="pieces-card" style="background: #ffffff; border: 1px solid #DDDDDD; border-radius: 12px; padding: 20px;">
+		<div class="card-header" style="margin-bottom: 20px;">
+			<h3>Pièces du dossier</h3>
+			<p style="color: #666; margin: 8px 0 0 0;">Cochez les pièces présentes dans ce dossier</p>
+		</div>
+		
+		<% if (pieces && pieces.length > 0) { %>
+			<form method="post" action="/archiviste/dossiers/<%= dossier.id_dossier %>/pieces" id="pieces-form">
+				<div class="pieces-grid" style="display: grid; gap: 12px;">
+					<% pieces.forEach(piece => { %>
+						<div class="piece-item" style="display: flex; align-items: center; padding: 12px; border: 1px solid #E5E7EB; border-radius: 8px; background: #FAFAFA; transition: all 0.2s ease;">
+							<label style="display: flex; align-items: center; gap: 12px; cursor: pointer; width: 100%;">
+								<input type="checkbox" 
+									   name="pieces" 
+									   value="<%= piece.id_piece %>" 
+									   <%= piece.estCochee ? 'checked' : '' %>
+									   style="width: 18px; height: 18px; accent-color: #059669;"
+									   class="piece-checkbox">
+								<span style="font-size: 14px; color: #374151; flex: 1;"><%= piece.titre %></span>
+								<span style="background: #E5E7EB; color: #374151; padding: 4px 8px; border-radius: 4px; font-size: 12px; font-weight: 500;">Pièce</span>
+							</label>
+						</div>
+					<% }) %>
+				</div>
+				
+				<div class="form-actions" style="margin-top: 24px; display: flex; gap: 12px; justify-content: flex-end;">
+					<a href="/archiviste/dossiers" class="btn" style="background: #6B7280; color: white; text-decoration: none;">Retour à la liste</a>
+					<button type="submit" class="btn" style="background: #059669;">Enregistrer</button>
+				</div>
+			</form>
+		<% } else { %>
+			<div style="text-align: center; padding: 40px; color: #6B7280;">
+				<svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-bottom: 16px;">
+					<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/>
+					<path d="M14 2v6h6"/>
+					<path d="M16 13H8"/>
+					<path d="M16 17H8"/>
+					<path d="M10 9H8"/>
+				</svg>
+				<h4 style="margin: 0 0 8px 0; color: #374151;">Aucune pièce définie</h4>
+				<p style="margin: 0;">Aucune pièce n'est définie pour la classe <strong><%= dossier.code_classe %></strong>.</p>
+				<a href="/archiviste/dossiers" class="btn" style="background: #059669; color: white; text-decoration: none; margin-top: 16px; display: inline-block;">Retour à la liste</a>
+			</div>
+		<% } %>
+	</div>
+</div>
+
+<style>
+.btn {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	padding: 10px 16px;
+	border: none;
+	border-radius: 8px;
+	font-size: 14px;
+	font-weight: 500;
+	text-decoration: none;
+	cursor: pointer;
+	transition: all 0.2s ease;
+}
+
+.btn:hover {
+	transform: translateY(-1px);
+	box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+.piece-item:hover {
+	background: #F3F4F6 !important;
+	border-color: #D1D5DB !important;
+}
+
+.piece-checkbox {
+	transition: all 0.2s ease;
+}
+
+.piece-checkbox:checked + span {
+	font-weight: 600;
+	color: #059669;
+}
+
+.piece-checkbox:checked {
+	transform: scale(1.1);
+}
+
+.info-card table td {
+	padding: 8px 12px;
+	border-bottom: 1px solid #F3F4F6;
+}
+
+.info-card table td:first-child {
+	font-weight: 600;
+	color: #374151;
+	width: 140px;
+}
+
+.container {
+	max-width: 1000px;
+	margin: 0 auto;
+	padding: 20px;
+}
+
+.page-header {
+	margin-bottom: 24px;
+}
+
+.page-header h2 {
+	margin: 0;
+	color: #111827;
+	font-size: 24px;
+	font-weight: 600;
+}
+</style>
+
+<script nonce="<%= nonce || '' %>">
+document.addEventListener('DOMContentLoaded', function() {
+	const form = document.getElementById('pieces-form');
+	const checkboxes = document.querySelectorAll('.piece-checkbox');
+	
+	// Compter les pièces sélectionnées
+	function updateCounter() {
+		const checked = document.querySelectorAll('.piece-checkbox:checked').length;
+		const total = checkboxes.length;
+		
+		// Mettre à jour le texte du bouton si nécessaire
+		const submitBtn = form?.querySelector('button[type="submit"]');
+		if (submitBtn) {
+			submitBtn.textContent = checked > 0 ? `Enregistrer (${checked}/${total})` : 'Enregistrer';
+		}
+	}
+	
+	// Ajouter des event listeners aux checkboxes
+	checkboxes.forEach(checkbox => {
+		checkbox.addEventListener('change', updateCounter);
+	});
+	
+	// Compter au chargement
+	updateCounter();
+	
+	// Confirmation avant envoi
+	if (form) {
+		form.addEventListener('submit', function(e) {
+			const checked = document.querySelectorAll('.piece-checkbox:checked').length;
+			if (checked === 0) {
+				if (!confirm('Aucune pièce n\'est sélectionnée. Voulez-vous continuer pour supprimer toutes les pièces associées à ce dossier ?')) {
+					e.preventDefault();
+				}
+			} else {
+				if (!confirm(`Êtes-vous sûr de vouloir enregistrer ${checked} pièce(s) pour ce dossier ?`)) {
+					e.preventDefault();
+				}
+			}
+		});
+	}
+});
+</script>

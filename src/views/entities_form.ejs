@@ -1,0 +1,36 @@
+<section>
+	<h1><%= entity.id_entite ? 'Modifier une entité' : 'Créer une entité' %></h1>
+
+	<% if (errors && errors.length) { %>
+		<div class="alert">
+			<ul>
+				<% errors.forEach(e => { %>
+					<li><%= e.msg %></li>
+				<% }) %>
+			</ul>
+		</div>
+	<% } %>
+
+	<form method="post" action="<%= entity.id_entite ? '/entities/' + entity.id_entite + '/edit' : '/entities/new' %>" style="background: #17A2B7; padding: 20px; border-radius: 8px; border: 2px solid #0d6efd;">
+		<div class="form-row" style="display:grid; grid-template-columns: repeat(3, minmax(160px, 1fr)); gap:12px; align-items:end;">
+			<div style="display:grid; gap:6px;">
+				<label for="nom_court">Nom court</label>
+				<input id="nom_court" name="nom_court" maxlength="20" required value="<%= entity.nom_court || '' %>" style="text-transform:uppercase;" />
+			</div>
+			<div style="display:grid; gap:6px;">
+				<label for="nom_long">Nom long</label>
+				<input id="nom_long" name="nom_long" maxlength="128" required value="<%= entity.nom_long || '' %>" />
+			</div>
+			<div style="display:grid; gap:6px;">
+				<label for="description">Description</label>
+				<input id="description" name="description" maxlength="128" value="<%= entity.description || '' %>" />
+			</div>
+		</div>
+		<div class="form-actions" style="margin-top:12px; margin-bottom:12px; display:flex; gap:8px; align-items:center; justify-content:flex-start !important;">
+			<button class="btn small" type="submit"><%= entity.id_entite ? 'Enregistrer' : 'Créer' %></button>
+			<a class="btn small secondary" href="/entities">Retour</a>
+		</div>
+	</form>
+</section>
+
+

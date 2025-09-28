@@ -1,0 +1,70 @@
+<section>
+  <h2>Exportation d'un lot de versement</h2>
+
+  <!-- Carte de sélection du lot -->
+  <div style="background:#17A2B7; border:2px solid #0d6efd; border-radius:8px; padding:16px; margin-bottom:14px;">
+    <form method="get" action="/correspondant/versements/export" style="display:flex; gap:12px; align-items:end; flex-wrap:wrap;">
+      <div style="display:grid; gap:6px;">
+        <label for="id_lot">Sélectionner un lot</label>
+        <select id="id_lot" name="id_lot">
+          <option value="">-- choisir --</option>
+          <% (lots||[]).forEach(function(l){ %>
+            <option value="<%= l.id_lot %>" <%= Number(selectedId||0)===Number(l.id_lot)?'selected':'' %>><%= l.code_lot %></option>
+          <% }) %>
+        </select>
+      </div>
+      <div style="display:flex; gap:8px;">
+        <button class="btn" type="submit" style="background:#FFFFFF; color:#0F172A; border:2px solid #0d6efd;">Afficher</button>
+        <% if (lot) { %>
+        <a class="btn" href="/correspondant/versements/export/<%= lot.id_lot %>.csv" style="background:#00c853; color:#FFFFFF; border:2px solid #00a844; text-decoration:none; display:inline-flex; align-items:center; gap:6px;">
+          Exporter
+        </a>
+        <a class="btn" href="/correspondant/versements/export" style="background:#ffffff; color:#0F172A; border:1px solid #d1d5db; text-decoration:none; display:inline-flex; align-items:center; gap:6px;">Annuler</a>
+        <% } %>
+      </div>
+    </form>
+  </div>
+
+  <% if (lot) { %>
+  <!-- Carte détail du lot -->
+  <div style="background:#ffffff; border:1px solid #e5e7eb; border-radius:8px; padding:14px; margin-bottom:14px;">
+    <div style="display:grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap:12px;">
+      <div><div class="muted">Code lot</div><div><%= lot.code_lot %></div></div>
+      <div><div class="muted">Statut</div><div><span class="badge <%= lot.statut==='en-cours' ? 'bg-green' : 'bg-gray' %>"><%= lot.statut %></span></div></div>
+      <div><div class="muted">Créé le</div><div><%= (function(v){ try { if(!v) return ''; if (typeof v === 'string') { return v.replace('T',' ').slice(0,16); } return new Date(v).toLocaleString('fr-FR'); } catch(e) { return String(v).slice(0,16); } })(lot.date_creation) %></div></div>
+      <div><div class="muted">Nb UC</div><div><%= lot.nb_uc %></div></div>
+      <div><div class="muted">Nb dossiers</div><div><%= lot.nb_dossiers %></div></div>
+    </div>
+  </div>
+
+  <!-- Carte liste des dossiers du lot -->
+  <div style="background:#ffffff; border:1px solid #e5e7eb; border-radius:8px; padding:14px;">
+    <% if (items && items.length) { %>
+    <table class="table">
+      <thead>
+        <tr>
+          <th>#</th><th>UC</th><th>Objet</th><th>Entité</th><th>Classe</th><th>Années</th><th>Ex.</th>
+        </tr>
+      </thead>
+      <tbody>
+      <% items.forEach(function(it){ %>
+        <tr>
+          <td><%= it.id_lotdossier %></td>
+          <td><%= it.numero_uc %></td>
+          <td><%= it.objet %></td>
+          <td><%= it.entite_nom_court %></td>
+          <td><%= it.code_classe %></td>
+          <td><%= (it.annee_debut||'') %> - <%= (it.annee_fin||'') %></td>
+          <td><%= it.exemplaire || '' %></td>
+        </tr>
+      <% }) %>
+      </tbody>
+    </table>
+    <% } else { %>
+      <p class="muted">Aucun dossier dans ce lot pour le moment.</p>
+    <% } %>
+  </div>
+  <% } %>
+</section>
+
+

@@ -1,0 +1,191 @@
+<section>
+	<h2>
+		<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-right: 8px; vertical-align: middle;">
+			<path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/>
+		</svg>
+		Dossiers d'archives
+	</h2>
+    <form method="get" action="/archiviste/dossiers" class="form" style="margin: 12px 0; background:#17A2B7; padding:12px; border-radius:8px; border:2px solid #0d6efd;">
+        <div style="display:grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap:8px; align-items:end;">
+            <!-- Ligne 1: Entité, Classe, Exemplaire, Statut -->
+            <div>
+                <label for="id_entite" class="sr-only">Entité</label>
+                <select id="id_entite" name="id_entite">
+                    <option value="">-- toutes --</option>
+                    <% (entites||[]).forEach(function(e){ %>
+                        <option value="<%= e.id_entite %>" <%= (filters && String(filters.id_entite)===String(e.id_entite)) ? 'selected' : '' %>><%= e.nom_court %></option>
+                    <% }) %>
+                </select>
+            </div>
+            <div>
+                <label for="id_classe" class="sr-only">Classe</label>
+                <select id="id_classe" name="id_classe" style="width: 40ch; max-width: 40ch;">
+                    <option value="">-- toutes --</option>
+                    <% (classes||[]).forEach(function(c){ %>
+                        <option value="<%= c.id_classe %>" <%= (filters && String(filters.id_classe)===String(c.id_classe)) ? 'selected' : '' %>><%= c.code_classe %> — <%= c.intitule %></option>
+                    <% }) %>
+                </select>
+            </div>
+            <div>
+                <label for="exemplaire" class="sr-only">Exemplaire</label>
+                <select id="exemplaire" name="exemplaire">
+                    <option value="">-- tous --</option>
+                    <option value="P" <%= (filters && filters.exemplaire==='P') ? 'selected' : '' %>>Principal</option>
+                    <option value="S" <%= (filters && filters.exemplaire==='S') ? 'selected' : '' %>>Secondaire</option>
+                </select>
+            </div>
+            <div>
+                <label for="statut">Statut</label>
+                <select id="statut" name="statut">
+                    <option value="">-- Statut --</option>
+                    <option value="VER" <%= (filters && filters.statut==='VER') ? 'selected' : '' %>>Versé</option>
+                    <option value="POS" <%= (filters && filters.statut==='POS') ? 'selected' : '' %>>Positionné</option>
+                    <option value="RES" <%= (filters && filters.statut==='RES') ? 'selected' : '' %>>Réservé</option>
+                    <option value="PRE" <%= (filters && filters.statut==='PRE') ? 'selected' : '' %>>Prélevé</option>
+                    <option value="ELI" <%= (filters && filters.statut==='ELI') ? 'selected' : '' %>>Éliminé</option>
+                </select>
+            </div>
+
+            <!-- Ligne 2: Date création ≥, Date création ≤, Année début ≥, Année fin ≤ -->
+            <div>
+                <label for="date_creation_min">Date création (≥)</label>
+                <input id="date_creation_min" name="date_creation_min" type="date" value="<%= (filters && filters.date_creation_min) ? filters.date_creation_min : '' %>" />
+            </div>
+            <div>
+                <label for="date_creation_max">Date création (≤)</label>
+                <input id="date_creation_max" name="date_creation_max" type="date" value="<%= (filters && filters.date_creation_max) ? filters.date_creation_max : '' %>" />
+            </div>
+            <div>
+                <label for="annee_debut">Année début (≥)</label>
+                <input id="annee_debut" name="annee_debut" type="number" value="<%= (filters && filters.annee_debut) ? filters.annee_debut : '' %>" placeholder="Début" style="width: 12ch;" />
+            </div>
+            <div>
+                <label for="annee_fin">Année fin (≤)</label>
+                <input id="annee_fin" name="annee_fin" type="number" value="<%= (filters && filters.annee_fin) ? filters.annee_fin : '' %>" placeholder="Fin" style="width: 12ch;" />
+            </div>
+
+            <!-- Ligne 3: Objet contient, Date élimination ≤, UC, Dossier -->
+            <div>
+                <label for="objet_q">Objet (contient)</label>
+                <input id="objet_q" name="objet_q" type="text" value="<%= (filters && filters.objet_q) ? filters.objet_q : '' %>" placeholder="Objet contient..." />
+            </div>
+            <div>
+                <label for="date_elimination_max">Date élimination (≤)</label>
+                <input id="date_elimination_max" name="date_elimination_max" type="date" value="<%= (filters && filters.date_elimination_max) ? filters.date_elimination_max : '' %>" />
+            </div>
+            <div>
+                <label for="numero_uc">UC</label>
+                <input id="numero_uc" name="numero_uc" type="text" value="<%= (filters && filters.numero_uc) ? filters.numero_uc : '' %>" placeholder="UC..." style="max-width: 160px;" />
+            </div>
+            <div>
+                <label for="id_dossier">Dossier</label>
+                <input id="id_dossier" name="id_dossier" type="number" value="<%= (filters && filters.id_dossier) ? filters.id_dossier : '' %>" placeholder="ID dossier" style="max-width: 140px;" />
+            </div>
+        </div>
+        <div style="display:flex; gap:8px; align-items:center; margin-top:12px; justify-content:space-between;">
+            <div style="display:flex; gap:8px; align-items:center;">
+                <button type="submit" class="btn" style="background:#FFFFFF; color:#0F172A; border:2px solid #0d6efd;">Rechercher</button>
+                <button type="submit" class="btn" formaction="/archiviste/dossiers/export" style="background:#FFFFFF; color:#0F172A; border:2px solid #0d6efd;">Exporter</button>
+                <a class="btn secondary" href="/archiviste/dossiers" style="background:#FFFFFF; color:#0F172A; border:2px solid #0d6efd;">Réinitialiser</a>
+            </div>
+            <a class="btn" href="/archiviste/dossiers/new" style="background:#FFFFFF; color:#0F172A; border:2px solid #0d6efd;">Nouveau dossier</a>
+        </div>
+    </form>
+
+    <script nonce="<%= nonce %>">
+    async function updateClassesForEntite(idEntite, selectedId) {
+        const sel = document.getElementById('id_classe');
+        if (!sel) return;
+        sel.innerHTML = '<option value="">-- toutes --</option>';
+        if (!idEntite) return;
+        try {
+            const res = await fetch('/archiviste/dossiers/classes?id_entite=' + encodeURIComponent(idEntite));
+            if (!res.ok) return;
+            const data = await res.json();
+            for (const c of data) {
+                const opt = document.createElement('option');
+                opt.value = c.id_classe;
+                opt.textContent = c.code_classe + ' — ' + c.intitule;
+                sel.appendChild(opt);
+            }
+            if (selectedId) {
+                sel.value = String(selectedId);
+            }
+        } catch(_) {}
+    }
+    // Chargement initial si une entité est déjà sélectionnée
+    (function(){
+        const entSel = document.getElementById('id_entite');
+        const initialClasse = '<%- String((filters && filters.id_classe) || "") %>';
+        if (!entSel) return;
+        // Attacher le listener dynamiquement (CSP-safe)
+        entSel.addEventListener('change', function(){ updateClassesForEntite(entSel.value, ''); });
+        if (entSel.value) {
+            updateClassesForEntite(entSel.value, initialClasse);
+        }
+    })();
+    </script>
+	
+	<% if (typeof errorMessage !== 'undefined' && errorMessage) { %>
+		<div class="alert alert-error">
+			<%= errorMessage %>
+		</div>
+	<% } %>
+	<% if (dossiers && dossiers.length > 0) { %>
+		<p style="margin: 8px 0; color: #6B7280; font-size: 14px;"><%= dossiers.length %> résultat(s) trouvé(s) (Cliquer sur le numéro de dossier pour voir les détails)</p>
+	<% } %>
+	<table class="table">
+		<thead>
+			<tr>
+				<th>ID</th>
+				<th>UC</th>
+				<th>Objet</th>
+				<th>Entité</th>
+				<th>Classe</th>
+				<th>Années</th>
+				<th>Date élim.</th>
+				<th>Statut</th>
+				<th>Expl</th>
+				<th></th>
+			</tr>
+		</thead>
+		<tbody>
+			<% (dossiers||[]).forEach(d => { %>
+				<tr>
+					<td><a href="/archiviste/dossiers/<%= d.id_dossier %>"><%= d.id_dossier %></a></td>
+					<td><%= d.numero_uc %></td>
+					<td><%= d.objet %></td>
+					<td><%= d.entite %></td>
+					<td><%= d.code_classe %></td>
+					<td><%= d.annee_debut %> - <%= d.annee_fin %></td>
+					<td><%= (function(v){ if(!v) return ''; if (typeof v === 'string') { return v.slice(0,10); } try { var y=v.getFullYear(); var m=String(v.getMonth()+1).padStart(2,'0'); var d=String(v.getDate()).padStart(2,'0'); return y+'-'+m+'-'+d; } catch(e) { return String(v).slice(0,10); } })(d.date_elimination) %></td>
+					<td><%= d.statut %></td>
+					<td><%= d.exemplaire %></td>
+					<td>
+					<div class="icon-actions">
+						<a class="icon-btn" href="/archiviste/dossiers/<%= d.id_dossier %>/edit" title="Modifier">
+							<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+						</a>
+						<a class="icon-btn" href="/archiviste/dossiers/<%= d.id_dossier %>/pieces" title="Pièces">
+							<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+								<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/>
+								<path d="M14 2v6h6"/>
+								<path d="M16 13H8"/>
+								<path d="M16 17H8"/>
+								<path d="M10 9H8"/>
+							</svg>
+						</a>
+						<!-- Icône Documents retirée à la demande -->
+						<form method="post" action="/archiviste/dossiers/<%= d.id_dossier %>/delete" style="display:inline;" onsubmit="return confirm('Supprimer ce dossier ?');">
+							<button class="icon-btn danger" type="submit" title="Supprimer" aria-label="Supprimer">
+								<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+							</button>
+						</form>
+					</div>
+					</td>
+				</tr>
+			<% }) %>
+		</tbody>
+	</table>
+</section>
+

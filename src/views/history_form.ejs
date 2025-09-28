@@ -1,0 +1,59 @@
+<div class="page-header">
+	<h2>📊 Historique</h2>
+</div>
+<form method="get" action="/historique/search" class="filters">
+	<div class="form-row" style="display:flex; gap:12px; align-items:flex-end; flex-wrap:nowrap;">
+		<div>
+			<label>Opérateur</label>
+			<select name="operateur">
+				<option value="">-- tous --</option>
+				<% (users||[]).forEach(u => { %>
+					<option value="<%= u.operateur %>" <%= filters.operateur===u.operateur?'selected':'' %>><%= u.operateur %></option>
+				<% }) %>
+			</select>
+		</div>
+		<div>
+			<label>Date de</label>
+			<input type="datetime-local" name="date_from" value="<%= filters.date_from || '' %>" />
+		</div>
+		<div>
+			<label>à</label>
+			<input type="datetime-local" name="date_to" value="<%= filters.date_to || '' %>" />
+		</div>
+		<div>
+			<button class="btn" type="submit">Rechercher</button>
+		</div>
+		<div>
+			<button class="btn" type="submit" formaction="/historique/export">Exporter résultats</button>
+		</div>
+	</div>
+</form>
+
+<table class="table" style="margin-top:16px;">
+	<thead>
+		<tr>
+			<th>Date</th>
+			<th>URL</th>
+			<th>Opérateur</th>
+		</tr>
+	</thead>
+	<tbody>
+		<% if (results && results.length) { %>
+			<% results.forEach(r => { %>
+				<tr>
+					<td><%= new Date(r.date).toLocaleString('fr-FR') %></td>
+					<td>
+						<% if (r.url) { %>
+							<a href="<%= r.url %>" target="_blank" rel="noopener noreferrer"><%= r.url %></a>
+						<% } else { %>
+							
+						<% } %>
+					</td>
+					<td><%= r.operateur %></td>
+				</tr>
+			<% }) %>
+		<% } else { %>
+			<tr><td colspan="3">Aucun résultat</td></tr>
+		<% } %>
+	</tbody>
+</table>

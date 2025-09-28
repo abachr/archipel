@@ -1,0 +1,53 @@
+<section>
+	<h2>Dossiers</h2>
+	<% if (!dossiers || !dossiers.length) { %>
+		<p class="muted">Aucun dossier trouvé.</p>
+	<% } else { %>
+		<p style="margin: 8px 0; color: #6B7280; font-size: 14px;"><%= dossiers.length %> résultat(s) trouvé(s) (Cliquer sur le numéro de dossier pour voir les détails)</p>
+		<table class="table">
+			<thead>
+				<tr>
+					<th>#Dossier</th>
+					<th>UC</th>
+					<th>Objet</th>
+					<th>Entité</th>
+					<th>Classe</th>
+					<th>Années</th>
+					<th>Communicabilité</th>
+					<th>Élimination</th>
+					<th>Statut</th>
+					<th>Actions</th>
+				</tr>
+			</thead>
+			<tbody>
+				<% dossiers.forEach(d => { %>
+					<tr>
+						<td><a href="/responsable/dossiers/<%= d.id_dossier %>">#<%= d.id_dossier %></a></td>
+						<td><%= d.numero_uc %></td>
+						<td><%= d.objet %></td>
+						<td><%= d.entite %></td>
+						<td><%= d.classe %><% if (d.classe_intitule) { %> — <span class="muted"><%= d.classe_intitule %></span><% } %></td>
+						<td>
+							<% if (d.annee_debut != null || d.annee_fin != null) { %>
+								<%= (d.annee_debut != null && d.annee_fin != null) ? (d.annee_debut + ' - ' + d.annee_fin) : (d.annee_debut != null ? d.annee_debut : d.annee_fin) %>
+							<% } else { %>
+								N/D
+							<% } %>
+						</td>
+						<td><%= d.date_communicabilite ? new Date(d.date_communicabilite).toLocaleDateString('fr-FR') : 'N/D' %></td>
+						<td><%= d.date_elimination ? new Date(d.date_elimination).toLocaleDateString('fr-FR') : 'N/D' %></td>
+						<td>
+							<span class="badge <%= d.statut === 'POS' ? 'bg-green' : d.statut === 'PRE' ? 'bg-yellow' : 'bg-gray' %>">
+								<%= d.statut %>
+							</span>
+						</td>
+						<td>
+							<a href="/responsable/dossiers/<%= d.id_dossier %>" class="btn btn-sm">Voir</a>
+						</td>
+					</tr>
+				<% }) %>
+			</tbody>
+		</table>
+	<% } %>
+</section>
+

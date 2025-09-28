@@ -1,0 +1,159 @@
+<section>
+	<% function fmtDate(v){ if(!v){ return 'N/D'; } if (typeof v === 'string'){ return v.slice(0,10); } try { const d=new Date(v); return isNaN(d.getTime()) ? 'N/D' : d.toLocaleDateString('fr-FR'); } catch(e){ return 'N/D'; } } %>
+	<div style="width:100%; background:#FFFFFF; border:2px solid #16a34a; border-radius:12px; padding:20px; box-shadow:0 10px 20px rgba(0,0,0,0.08);">
+		<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+			<h2 style="margin:0; color:#111111; font-size:22px; font-weight:700;">Dossier <span style="color:#16a34a">#<%= dossier.id_dossier %></span></h2>
+			<span style="background:<%= dossier.statut==='POS' ? '#16a34a' : (dossier.statut==='PRE' ? '#65a30d' : '#111111') %>; color:#FFFFFF; padding:6px 10px; border-radius:999px; font-weight:600; letter-spacing:0.3px;">
+				<%= dossier.statut %>
+			</span>
+		</div>
+		<div style="display:grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap:14px;">
+			<div><div style="color:#16a34a; font-size:12px; text-transform:uppercase; letter-spacing:0.04em; margin-bottom:4px;">UC</div><div style="color:#111111; font-size:16px;"><%= dossier.numero_uc %></div></div>
+			<div><div style="color:#16a34a; font-size:12px; text-transform:uppercase; letter-spacing:0.04em; margin-bottom:4px;">Entité</div><div style="color:#111111; font-size:16px;"><%= dossier.entite %></div></div>
+			<div><div style="color:#16a34a; font-size:12px; text-transform:uppercase; letter-spacing:0.04em; margin-bottom:4px;">Objet</div><div style="color:#111111; font-size:16px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;" title="<%= dossier.objet %>"><%= dossier.objet %></div></div>
+			<div><div style="color:#16a34a; font-size:12px; text-transform:uppercase; letter-spacing:0.04em; margin-bottom:4px;">Classe</div><div style="color:#111111; font-size:16px;">
+				<%= dossier.code_classe %>
+				<% if (dossier.classe_intitule) { %>
+					<span style="color:#6b7280; font-weight:500;"> — <%= dossier.classe_intitule %></span>
+				<% } %>
+			</div></div>
+			<% if ((typeof dossier.annee_debut !== 'undefined' && dossier.annee_debut !== null) || (typeof dossier.annee_fin !== 'undefined' && dossier.annee_fin !== null)) { %>
+			<div><div style="color:#16a34a; font-size:12px; text-transform:uppercase; letter-spacing:0.04em; margin-bottom:4px;">Années extrêmes</div><div style="color:#111111; font-size:16px;">
+				<%= (dossier.annee_debut != null && dossier.annee_fin != null) ? (dossier.annee_debut + ' - ' + dossier.annee_fin) : (dossier.annee_debut != null ? dossier.annee_debut : dossier.annee_fin) %>
+			</div></div>
+			<% } %>
+			<% if (dossier.exemplaire) { %>
+			<div><div style="color:#16a34a; font-size:12px; text-transform:uppercase; letter-spacing:0.04em; margin-bottom:4px;">Exemplaire</div><div style="color:#111111; font-size:16px;"><%= dossier.exemplaire %></div></div>
+			<% } %>
+			<div><div style="color:#16a34a; font-size:12px; text-transform:uppercase; letter-spacing:0.04em; margin-bottom:4px;">Date de création</div><div style="color:#111111; font-size:16px;"><%= fmtDate(dossier.date_creation) %></div></div>
+			<div><div style="color:#16a34a; font-size:12px; text-transform:uppercase; letter-spacing:0.04em; margin-bottom:4px;">Date de communicabilité</div><div style="color:#111111; font-size:16px;"><%= fmtDate(dossier.date_communicabilite) %></div></div>
+			<div><div style="color:#16a34a; font-size:12px; text-transform:uppercase; letter-spacing:0.04em; margin-bottom:4px;">Date d'élimination</div><div style="color:#111111; font-size:16px;"><%= fmtDate(dossier.date_elimination) %></div></div>
+		</div>
+		<div style="margin-top:16px; text-align:right;">
+			<a href="/archiviste/dossiers" style="background:#111111; color:#FFFFFF; padding:10px 16px; border-radius:8px; text-decoration:none; font-weight:600;">Retour à la liste</a>
+		</div>
+	</div>
+
+	<% if (documents && documents.length > 0) { %>
+		<div style="margin-top: 30px;">
+			<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; gap:12px;">
+				<h3 style="color: #0F172A; margin: 0; font-size: 18px; font-weight: 600;">
+					<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-right: 8px; vertical-align: middle;">
+						<path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/>
+						<polyline points="14 2 14 8 20 8"/>
+						<line x1="16" y1="13" x2="8" y2="13"/>
+						<line x1="16" y1="17" x2="8" y2="17"/>
+						<line x1="10" y1="9" x2="8" y2="9"/>
+					</svg>
+					Documents associés (<%= documents ? documents.length : 0 %>)
+				</h3>
+			</div>
+
+			<% if (ajoutDoc) { %>
+				<div style="background:#17A2B7; padding:16px; border-radius:8px; border:2px solid #0d6efd; margin-bottom:16px;">
+					<form method="POST" action="/archiviste/dossiers/<%= dossier.id_dossier %>/documents" enctype="multipart/form-data" style="display:grid; gap:12px;">
+						<div style="display:grid; grid-template-columns: 1fr 1fr; gap:12px; align-items:end;">
+							<div>
+								<label for="intitule_document_new" style="display:block; margin-bottom:6px; font-weight:600; color:#0F172A;">Titre du document *</label>
+								<input type="text" id="intitule_document_new" name="intitule_document" required style="width:100%; padding:8px 12px; border:1px solid #DDDDDD; border-radius:6px;" />
+							</div>
+							<div>
+								<label for="fichier_new" style="display:block; margin-bottom:6px; font-weight:600; color:#0F172A;">Fichier *</label>
+								<input type="file" id="fichier_new" name="fichier" required accept=".pdf,.doc,.docx,.txt,.jpg,.jpeg,.png,.gif" style="width:100%; padding:8px 12px; border:1px solid #DDDDDD; border-radius:6px; background:#FFFFFF;" />
+							</div>
+						</div>
+						<div style="text-align:right; margin-top:4px;">
+							<button type="submit" style="background:#FFFFFF; color:#0F172A; border:2px solid #0d6efd; padding:8px 16px; border-radius:6px; font-weight:600;">Ajouter</button>
+						</div>
+					</form>
+				</div>
+			<% } %>
+
+			<div style="background: #17A2B7; padding: 16px; border-radius: 8px; border: 2px solid #0d6efd;">
+				<div style="display: grid; gap: 12px;">
+					<% documents.forEach(function(doc) { %>
+						<div style="background: #FFFFFF; padding: 12px; border-radius: 6px; border: 1px solid #e5e7eb; display: flex; align-items: center; justify-content: space-between;">
+							<div style="flex: 1;">
+								<div style="font-weight: 600; color: #0F172A; margin-bottom: 4px;">
+									<%= doc.intitule_document %>
+								</div>
+								<% if (doc.fichier_associe) { %>
+									<div style="font-size: 14px; color: #6b7280; margin-bottom: 4px;">
+										Fichier: <%= doc.fichier_associe %>
+									</div>
+								<% } %>
+								<div style="font-size: 12px; color: #9ca3af;">
+									Document #<%= doc.id_document %>
+								</div>
+							</div>
+							<div style="display: flex; gap: 8px; align-items: center;">
+								<!-- Boutons contextuels (visualiser/supprimer) -->
+
+								<!-- Visualiser / Télécharger -->
+								<% if (doc.fichier_associe && voirDoc) { %>
+									<a href="/archiviste/documents/<%= doc.id_document %>/download" 
+									   style="background: #0d6efd; color: white; padding: 8px 16px; border-radius: 4px; text-decoration: none; font-size: 14px; font-weight: 500; display: inline-flex; align-items: center; gap: 6px; transition: background-color 0.2s ease;"
+									   onmouseover="this.style.backgroundColor='#0b5ed7'"
+									   onmouseout="this.style.backgroundColor='#0d6efd'">
+										<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+											<path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/>
+											<polyline points="14 2 14 8 20 8"/>
+											<line x1="16" y1="13" x2="8" y2="13"/>
+											<line x1="16" y1="17" x2="8" y2="17"/>
+											<line x1="10" y1="9" x2="8" y2="9"/>
+										</svg>
+										Télécharger
+									</a>
+								<% } else { %>
+									<span style="color: #6b7280; font-size: 14px; font-style: italic;">Aucun fichier</span>
+								<% } %>
+
+								<!-- Supprimer (si autorisé) -->
+								<% if (supprDoc) { %>
+								<form method="POST" action="/archiviste/dossiers/<%= dossier.id_dossier %>/documents/<%= doc.id_document %>/delete" style="display:inline; margin:0; padding:0;">
+									<button type="submit" 
+									        style="background: #dc2626; color: white; padding: 8px 12px; border: none; border-radius: 4px; font-size: 14px; font-weight: 500; display: inline-flex; align-items: center; gap: 6px; cursor: pointer; transition: background-color 0.2s ease;"
+									        onmouseover="this.style.backgroundColor='#b91c1c'"
+									        onmouseout="this.style.backgroundColor='#dc2626'"
+									        title="Supprimer le document">
+										<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+											<polyline points="3,6 5,6 21,6"/>
+											<path d="m19,6v14a2,2 0 0,1 -2,2H7a2,2 0 0,1 -2,-2V6m3,0V4a2,2 0 0,1 2,-2h4a2,2 0 0,1 2,2v2"/>
+											<line x1="10" y1="11" x2="10" y2="17"/>
+											<line x1="14" y1="11" x2="14" y2="17"/>
+										</svg>
+									</button>
+								</form>
+								<% } %>
+							</div>
+						</div>
+					<% }); %>
+				</div>
+			</div>
+		</div>
+	<% } else { %>
+		<h3>Documents associés</h3>
+			<p class="muted">Aucun document associé à ce dossier.</p>
+			<% if (ajoutDoc) { %>
+				<div style="background:#17A2B7; padding:16px; border-radius:8px; border:2px solid #0d6efd; margin-top:12px;">
+					<form method="POST" action="/archiviste/dossiers/<%= dossier.id_dossier %>/documents" enctype="multipart/form-data" style="display:grid; gap:12px;">
+						<div style="display:grid; grid-template-columns: 1fr 1fr; gap:12px; align-items:end;">
+							<div>
+								<label for="intitule_document_new_empty" style="display:block; margin-bottom:6px; font-weight:600; color:#0F172A;">Titre du document *</label>
+								<input type="text" id="intitule_document_new_empty" name="intitule_document" required style="width:100%; padding:8px 12px; border:1px solid #DDDDDD; border-radius:6px;" />
+							</div>
+							<div>
+								<label for="fichier_new_empty" style="display:block; margin-bottom:6px; font-weight:600; color:#0F172A;">Fichier *</label>
+								<input type="file" id="fichier_new_empty" name="fichier" required accept=".pdf,.doc,.docx,.txt,.jpg,.jpeg,.png,.gif" style="width:100%; padding:8px 12px; border:1px solid #DDDDDD; border-radius:6px; background:#FFFFFF;" />
+							</div>
+						</div>
+						<div style="text-align:right; margin-top:4px;">
+							<button type="submit" style="background:#FFFFFF; color:#0F172A; border:2px solid #0d6efd; padding:8px 16px; border-radius:6px; font-weight:600;">Ajouter</button>
+						</div>
+					</form>
+				</div>
+			<% } %>
+	<% } %>
+
+</section>
+

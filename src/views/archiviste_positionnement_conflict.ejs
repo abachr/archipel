@@ -1,0 +1,80 @@
+<section>
+	<h2>UC déjà positionnée</h2>
+	
+	<div class="alert warning" style="margin-bottom: 24px;">
+		<p><strong>L'UC <code><%= numeroUc %></code> est déjà positionnée !</strong></p>
+		<p>Position actuelle : <strong><%= existingPosition.rangee %>/<%= existingPosition.travee %>/<%= existingPosition.tablette %></strong> dans la salle <strong><%= salle.numero_salle %></strong> du dépôt <strong><%= salle.nom_depot %></strong></p>
+	</div>
+
+	<div class="form-section">
+		<h3>Que souhaitez-vous faire ?</h3>
+		
+		<div style="display: grid; gap: 16px; max-width: 600px;">
+			<!-- Option 1: Mettre à jour la position -->
+			<div class="card" style="border: 2px solid #e74c3c; padding: 16px;">
+				<h4 style="color: #e74c3c; margin: 0 0 8px 0;">Mettre à jour cette position</h4>
+				<p style="margin: 0 0 12px 0; color: #666;">Déplacer l'UC vers la nouvelle position sélectionnée.</p>
+				
+				<form method="post" action="/archiviste/positionnement/positionner" style="display: inline;">
+					<input type="hidden" name="numero_uc" value="<%= numeroUc %>" />
+					<input type="hidden" name="id_salle" value="<%= newPosition.id_salle %>" />
+					<input type="hidden" name="rangee" value="<%= newPosition.rangee %>" />
+					<input type="hidden" name="travee" value="<%= newPosition.travee %>" />
+					<input type="hidden" name="tablette" value="<%= newPosition.tablette %>" />
+					<input type="hidden" name="action" value="update" />
+					<button type="submit" class="btn" style="background-color: #e74c3c;">Mettre à jour cette position</button>
+				</form>
+			</div>
+			
+			<!-- Option 2: Garder l'ancienne position -->
+			<div class="card" style="border: 2px solid #27ae60; padding: 16px;">
+				<h4 style="color: #27ae60; margin: 0 0 8px 0;">Garder ancienne position</h4>
+				<p style="margin: 0 0 12px 0; color: #666;">Conserver l'UC à sa position actuelle et annuler le nouveau positionnement.</p>
+				
+				<form method="post" action="/archiviste/positionnement/positionner" style="display: inline;">
+					<input type="hidden" name="numero_uc" value="<%= numeroUc %>" />
+					<input type="hidden" name="id_salle" value="<%= newPosition.id_salle %>" />
+					<input type="hidden" name="rangee" value="<%= newPosition.rangee %>" />
+					<input type="hidden" name="travee" value="<%= newPosition.travee %>" />
+					<input type="hidden" name="tablette" value="<%= newPosition.tablette %>" />
+					<input type="hidden" name="action" value="keep" />
+					<button type="submit" class="btn" style="background-color: #27ae60;">Garder ancienne position</button>
+				</form>
+			</div>
+		</div>
+	</div>
+
+	<div class="form-section" style="margin-top: 24px;">
+		<h3>Détails des positions</h3>
+		
+		<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 24px; max-width: 800px;">
+			<!-- Position actuelle -->
+			<div class="card">
+				<h4 style="margin: 0 0 12px 0; color: #2c3e50;">Position actuelle</h4>
+				<div style="display: grid; gap: 8px;">
+					<div><strong>Dépôt :</strong> <%= salle.nom_depot %></div>
+					<div><strong>Salle :</strong> <%= salle.numero_salle %></div>
+					<div><strong>Rangée :</strong> <%= existingPosition.rangee %></div>
+					<div><strong>Travée :</strong> <%= existingPosition.travee %></div>
+					<div><strong>Tablette :</strong> <%= existingPosition.tablette %></div>
+				</div>
+			</div>
+			
+			<!-- Nouvelle position -->
+			<div class="card">
+				<h4 style="margin: 0 0 12px 0; color: #2c3e50;">Nouvelle position</h4>
+				<div style="display: grid; gap: 8px;">
+					<div><strong>Dépôt :</strong> <%= newSalle ? newSalle.nom_depot : 'N/A' %></div>
+					<div><strong>Salle :</strong> <%= newSalle ? newSalle.numero_salle : 'N/A' %></div>
+					<div><strong>Rangée :</strong> <%= newPosition.rangee %></div>
+					<div><strong>Travée :</strong> <%= newPosition.travee %></div>
+					<div><strong>Tablette :</strong> <%= newPosition.tablette %></div>
+				</div>
+			</div>
+		</div>
+	</div>
+
+	<div class="form-actions" style="margin-top: 24px;">
+		<a href="/archiviste/positionnement" class="btn secondary" style="background:#FFFFFF; color:#0F172A; border:2px solid #0d6efd;">Retour au positionnement</a>
+	</div>
+</section>

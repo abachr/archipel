@@ -1,0 +1,222 @@
+<section>
+  <h2>Edition lot de versement</h2>
+
+  <!-- Carte sélection du lot -->
+  <div style="background:#17A2B7; border:2px solid #0d6efd; border-radius:8px; padding:16px; margin-bottom:14px;">
+    <form method="get" action="/correspondant/versements/edition" style="display:flex; gap:12px; align-items:end; flex-wrap:wrap;">
+      <div style="display:grid; gap:6px;">
+        <label for="id_lot">Sélectionner un lot</label>
+        <select id="id_lot" name="id_lot">
+          <option value="">-- choisir --</option>
+          <% (lots||[]).forEach(function(l){ %>
+            <option value="<%= l.id_lot %>" <%= Number(selectedId||0)===Number(l.id_lot)?'selected':'' %>><%= l.code_lot %></option>
+          <% }) %>
+        </select>
+      </div>
+      <div>
+        <button class="btn" type="submit" style="background:#FFFFFF; color:#0F172A; border:2px solid #0d6efd;">Afficher</button>
+      </div>
+    </form>
+  </div>
+
+  <% if (lot) { %>
+  <!-- Carte détail du lot -->
+  <div style="background:#ffffff; border:1px solid #e5e7eb; border-radius:8px; padding:14px; margin-bottom:14px;">
+    <div style="display:grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap:12px; align-items:end;">
+      <div><div class="muted">Code lot</div><div><%= lot.code_lot %></div></div>
+      <div><div class="muted">Statut</div><div><span class="badge <%= lot.statut==='en-cours' ? 'bg-green' : 'bg-gray' %>"><%= lot.statut %></span></div></div>
+      <div style="display:flex; gap:8px; justify-content:flex-end; align-items:center;">
+        <div class="muted" style="margin-right:auto;">Créé le&nbsp;
+          <span><%= (function(v){ try { if(!v) return ''; if (typeof v === 'string') { return v.replace('T',' ').slice(0,16); } return new Date(v).toLocaleString('fr-FR'); } catch(e) { return String(v).slice(0,16); } })(lot.date_creation) %></span>
+        </div>
+        <% if (lot.statut === 'cloture') { %>
+          <form method="post" action="/correspondant/versements/lots/<%= lot.id_lot %>/reouvrir">
+            <button class="btn" type="submit" style="background:#FFFFFF; color:#0F172A; border:2px solid #0d6efd;">Réouvrir</button>
+          </form>
+        <% } %>
+      </div>
+    </div>
+  </div>
+
+  <!-- Carte formulaire ajout/édition dossier -->
+  <div style="background:#17A2B7; border:2px solid #0d6efd; border-radius:8px; padding:16px; margin-bottom:14px;">
+    <form id="form-lotdossier" method="post" action="/correspondant/versements/edition/<%= lot.id_lot %>/ajouter" style="display:grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap:12px; opacity:<%= (lot.statut==='cloture' || lot.statut==='integre') ? '0.6' : '1' %>" <%= (lot.statut==='cloture' || lot.statut==='integre') ? 'aria-disabled="true"' : '' %>>
+      <input type="hidden" name="id_lotdossier" id="id_lotdossier" value="" />
+      <div style="display:grid; gap:6px;">
+        <label for="numero_uc">Numéro UC *</label>
+        <input id="numero_uc" name="numero_uc" maxlength="64" required />
+      </div>
+      <div style="display:grid; gap:6px; grid-column: span 2;">
+        <label for="objet">Objet *</label>
+        <input id="objet" name="objet" maxlength="255" required />
+      </div>
+      <div style="display:grid; gap:6px;">
+        <label for="id_entite">Entité *</label>
+        <select id="id_entite" name="id_entite" required>
+          <option value="">-- choisir --</option>
+          <% (entites||[]).forEach(function(e){ %>
+            <option value="<%= e.id_entite %>"><%= e.nom_court %></option>
+          <% }) %>
+        </select>
+      </div>
+      <div style="display:grid; gap:6px;">
+        <label for="id_classe">Classe *</label>
+        <select id="id_classe" name="id_classe" required>
+          <option value="">-- choisir --</option>
+        </select>
+      </div>
+      <div style="display:grid; gap:6px;">
+        <label for="exemplaire">Exemplaire</label>
+        <select id="exemplaire" name="exemplaire">
+          <option value="P" selected>Principal</option>
+          <option value="S">Secondaire</option>
+        </select>
+      </div>
+      <div style="display:grid; gap:6px;">
+        <label for="annee_debut">Année début</label>
+        <input id="annee_debut" name="annee_debut" type="number" />
+      </div>
+      <div style="display:grid; gap:6px;">
+        <label for="annee_fin">Année fin</label>
+        <input id="annee_fin" name="annee_fin" type="number" />
+      </div>
+      <div style="display:grid; gap:6px;">
+        <label for="date_communicabilite">Date de communicabilité</label>
+        <input id="date_communicabilite" name="date_communicabilite" type="date" />
+      </div>
+      <div style="grid-column: 1 / -1; display:flex; gap:8px; justify-content:flex-end;">
+        <button class="btn" type="submit" id="btn-save" style="background:#FFFFFF; color:#0F172A; border:2px solid #0d6efd;" <%= (lot.statut==='cloture' || lot.statut==='integre') ? 'disabled' : '' %>>Ajouter au lot</button>
+        <button class="btn" type="button" id="btn-reset" style="background:#ffffff; color:#0F172A; border:1px solid #d1d5db;" <%= (lot.statut==='cloture' || lot.statut==='integre') ? 'disabled' : '' %>>Réinitialiser</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Carte liste des dossiers du lot -->
+  <div style="background:#ffffff; border:1px solid #e5e7eb; border-radius:8px; padding:14px;">
+    <% if (items && items.length) { %>
+    <table class="table">
+      <thead>
+        <tr>
+          <th>#</th><th>UC</th><th>Objet</th><th>Entité</th><th>Classe</th><th>Années</th><th>Ex.</th><th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+      <% items.forEach(function(it){ %>
+        <tr>
+          <td><%= it.id_lotdossier %></td>
+          <td><%= it.numero_uc %></td>
+          <td><%= it.objet %></td>
+          <td><%= it.entite_nom_court %></td>
+          <td><%= it.code_classe %></td>
+          <td><%= (it.annee_debut||'') %> - <%= (it.annee_fin||'') %></td>
+          <td><%= it.exemplaire || '' %></td>
+          <td style="display:flex; gap:6px;">
+            <a href="#" title="Modifier" class="btn-edit" data-id="<%= it.id_lotdossier %>" style="display:inline-flex; align-items:center;">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+            </a>
+            <form method="post" action="/correspondant/versements/edition/<%= lot.id_lot %>/dossiers/<%= it.id_lotdossier %>/delete" style="display:inline;">
+              <button class="icon-btn danger" type="submit" title="Supprimer" onclick="return <%= (lot.statut==='cloture' || lot.statut==='integre') ? 'false' : 'confirm(\'Supprimer ce dossier du lot ?\')' %>" <%= (lot.statut==='cloture' || lot.statut==='integre') ? 'disabled' : '' %> style="background:none; border:none; padding:0;">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3,6 5,6 21,6"/><path d="m19,6v14a2,2 0 0,1 -2,2H7a2,2 0 0,1 -2,-2V6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2,2v2"/></svg>
+              </button>
+            </form>
+          </td>
+        </tr>
+      <% }) %>
+      </tbody>
+    </table>
+    <% } else { %>
+      <p class="muted">Aucun dossier dans ce lot pour le moment.</p>
+    <% } %>
+  </div>
+  <% } else { %>
+    <p class="muted">Veuillez sélectionner un lot pour l'éditer.</p>
+  <% } %>
+</section>
+
+<script nonce="<%= nonce %>">
+(function(){
+  var entSel=document.getElementById('id_entite');
+  var clsSel=document.getElementById('id_classe');
+  if (!entSel || !clsSel) return;
+  entSel.addEventListener('change', function(){
+    var v = entSel.value;
+    clsSel.innerHTML = '<option value="">-- choisir --</option>';
+    if(!v) return;
+    fetch('/correspondant/versements/classes?id_entite=' + encodeURIComponent(v))
+      .then(function(r){ if(!r.ok) throw new Error('HTTP '+r.status); return r.json(); })
+      .then(function(rows){
+        rows.forEach(function(c){
+          var opt=document.createElement('option');
+          opt.value=c.id_classe; opt.textContent=c.code_classe + ' — ' + c.intitule;
+          clsSel.appendChild(opt);
+        });
+      })
+      .catch(function(){ /* noop */ });
+  });
+  // Edition: pré-remplir
+  function fillFormFromRow(tr){
+    var id = tr.querySelector('td:nth-child(1)')?.textContent.trim();
+    var uc = tr.querySelector('td:nth-child(2)')?.textContent.trim();
+    var objet = tr.querySelector('td:nth-child(3)')?.textContent.trim();
+    var entiteNom = tr.querySelector('td:nth-child(4)')?.textContent.trim();
+    var classeCode = tr.querySelector('td:nth-child(5)')?.textContent.trim();
+    var annees = tr.querySelector('td:nth-child(6)')?.textContent.trim();
+    var ex = tr.querySelector('td:nth-child(7)')?.textContent.trim();
+    document.getElementById('id_lotdossier').value = id || '';
+    document.getElementById('numero_uc').value = uc || '';
+    document.getElementById('objet').value = objet || '';
+    if (ex) {
+      var exSelect = document.getElementById('exemplaire');
+      for (var i=0;i<exSelect.options.length;i++){
+        if (exSelect.options[i].value.toUpperCase() === ex.toUpperCase()) { exSelect.selectedIndex = i; break; }
+      }
+    }
+    if (annees && annees.indexOf('-')>-1){
+      var parts = annees.split('-');
+      document.getElementById('annee_debut').value = (parts[0]||'').trim();
+      document.getElementById('annee_fin').value = (parts[1]||'').trim();
+    }
+    var entSelect = document.getElementById('id_entite');
+    for (var i=0;i<entSelect.options.length;i++){
+      if (entSelect.options[i].textContent.trim() === entiteNom) { entSelect.selectedIndex = i; break; }
+    }
+    var entVal = entSelect.value;
+    if (entVal){
+      fetch('/correspondant/versements/classes?id_entite=' + encodeURIComponent(entVal))
+        .then(function(r){ if(!r.ok) throw new Error('HTTP '+r.status); return r.json(); })
+        .then(function(rows){
+          clsSel.innerHTML = '<option value="">-- choisir --</option>';
+          rows.forEach(function(c){
+            var opt = document.createElement('option');
+            opt.value = c.id_classe; opt.textContent = c.code_classe + ' — ' + c.intitule;
+            if (c.code_classe === classeCode){ opt.selected = true; }
+            clsSel.appendChild(opt);
+          });
+        });
+    }
+    var btn = document.getElementById('btn-save');
+    if (btn) btn.textContent = 'Mettre à jour';
+  }
+  document.querySelectorAll('.btn-edit').forEach(function(a){
+    a.addEventListener('click', function(ev){
+      ev.preventDefault();
+      var tr = a.closest('tr');
+      if (!tr) return;
+      fillFormFromRow(tr);
+      document.getElementById('form-lotdossier').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+  });
+  var resetBtn = document.getElementById('btn-reset');
+  if (resetBtn){
+    resetBtn.addEventListener('click', function(){
+      document.getElementById('form-lotdossier').reset();
+      document.getElementById('id_lotdossier').value='';
+      var btn = document.getElementById('btn-save');
+      if (btn) btn.textContent = 'Ajouter au lot';
+      clsSel.innerHTML = '<option value="">-- choisir --</option>';
+    });
+  }
+})();
+</script>
+
+

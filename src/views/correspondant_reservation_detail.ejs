@@ -1,0 +1,30 @@
+<section>
+	<h2>Réservation #<%= reservation.id_reservation %> — Dossier #<%= reservation.id_dossier %></h2>
+	<dl class="kv">
+		<dt>Date</dt><dd><%= (function(v){ try { if(!v) return ''; if (typeof v === 'string') { return v.replace('T',' ').slice(0,16); } return new Date(v).toLocaleString('fr-FR'); } catch(e) { return String(v).slice(0,16); } })(reservation.date_reservation) %></dd>
+		<dt>UC</dt><dd><%= reservation.numero_uc %></dd>
+		<dt>Objet</dt><dd><%= reservation.objet %></dd>
+		<dt>Entité</dt><dd><%= reservation.entite %></dd>
+		<dt>Statut</dt><dd><%= reservation.statut %></dd>
+		<dt>Commentaire</dt><dd><%= reservation.commentaire || '' %></dd>
+	</dl>
+	<div class="form-actions">
+		<form method="post" action="/correspondant/reservations/<%= reservation.id_reservation %>/delete" onsubmit="return confirm('Supprimer cette réservation ?');" style="display:inline-block;">
+			<button class="btn" type="submit">Supprimer</button>
+		</form>
+		<a class="btn secondary" href="/correspondant/reservations">Retour</a>
+	</div>
+</section>
+
+
+
+
+
+
+
+
+
+
+
+
+

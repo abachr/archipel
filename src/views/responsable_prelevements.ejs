@@ -1,0 +1,54 @@
+<section>
+  <h2>Prélèvements</h2>
+  <% if (!prelevements || !prelevements.length) { %>
+    <p class="muted">Aucun prélèvement trouvé.</p>
+  <% } else { %>
+    <table class="table">
+      <thead>
+        <tr>
+          <th>Date</th>
+          <th>#Dossier</th>
+          <th>UC</th>
+          <th>Objet</th>
+          <th>Entité</th>
+          <th>Demandeur</th>
+          <th>Statut</th>
+          <th>Observation</th>
+          <th>Date réintégration</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% (prelevements||[]).forEach(p => { %>
+          <tr>
+            <td><%= (function(v){ try { if(!v) return ''; if (typeof v === 'string') { return v.replace('T',' ').slice(0,16); } return new Date(v).toLocaleString('fr-FR'); } catch(e) { return String(v).slice(0,16); } })(p.date_prelevement) %></td>
+            <td><a href="/responsable/dossiers/<%= p.id_dossier %>">#<%= p.id_dossier %></a></td>
+            <td><%= p.numero_uc %></td>
+            <td><%= p.objet %></td>
+            <td><%= p.entite %></td>
+            <td><%= p.demandeur %></td>
+            <td><span class="badge <%= p.statut==='en_cours' ? 'bg-yellow' : 'bg-green' %>"><%= p.statut %></span></td>
+            <td>
+              <% if (Number(p.est_retard) === 1) { %>
+                <span style="color:#dc2626; font-weight:700;">En retard</span>
+              <% } %>
+            </td>
+            <td>
+              <%= (function(v){
+                if (!v) return '';
+                try {
+                  const d = new Date(v);
+                  const dd = String(d.getDate()).padStart(2,'0');
+                  const mm = String(d.getMonth()+1).padStart(2,'0');
+                  const yyyy = d.getFullYear();
+                  return dd + '-' + mm + '-' + yyyy;
+                } catch(e) { return String(v).slice(0,10).split('-').reverse().join('-'); }
+              })(p.date_reintegration) %>
+            </td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  <% } %>
+</section>
+
+

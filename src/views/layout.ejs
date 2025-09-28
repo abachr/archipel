@@ -1,0 +1,821 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+	<meta charset="UTF-8" />
+	<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+	<title><%= title || 'ARCHIPEL' %></title>
+	<link rel="stylesheet" href="/css/force-basic.css?v=<%= Date.now() %>" />
+	<link rel="stylesheet" href="/css/theme.css?v=<%= Date.now() %>" />
+	<link rel="stylesheet" href="/css/modern-documents.css?v=<%= Date.now() %>" />
+	<link rel="stylesheet" href="/css/override-modern.css?v=<%= Date.now() %>" />
+	<link rel="stylesheet" href="/css/admin-dashboard.css?v=<%= Date.now() %>" />
+	<link rel="stylesheet" href="/css/search-forms.css?v=<%= Date.now() %>" />
+	<script defer src="/js/export.js"></script>
+	<link rel="preconnect" href="https://fonts.googleapis.com">
+	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+	<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&family=Nunito+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+	<style>
+		/* CSS INLINE POUR TEST */
+		* { box-sizing: border-box !important; }
+		html, body { 
+			background: #e0e5ec !important; 
+			color: #000000 !important; 
+			margin: 0 !important; 
+			padding: 0 !important; 
+			font-family: Arial, sans-serif !important; 
+		}
+		.app-header { 
+			background: linear-gradient(135deg, #a1c4fd, #c2e9fb) !important; 
+			color: #0f172a !important; 
+			padding: 15px 20px !important; 
+			display: flex !important; 
+			justify-content: space-between !important; 
+			align-items: center !important; 
+			min-height: 80px !important; 
+			border-bottom: none !important; 
+		}
+		.app-shell { 
+			display: flex !important; 
+			min-height: calc(100vh - 80px) !important; 
+			background: #e0e5ec !important; 
+		}
+
+		/* Centrer le bloc titre/slogan au milieu du header */
+		.app-header { position: sticky; }
+		.app-header .app-meta {
+			position: absolute !important;
+			left: 50% !important;
+			transform: translateX(-50%) !important;
+			text-align: center !important;
+			display: flex !important;
+			flex-direction: column !important;
+			align-items: center !important;
+			pointer-events: none !important; /* empêcher de gêner les clics logo/user */
+		}
+
+		/* Alignement à droite de la zone utilisateur (3 lignes: date, user/groupe, bouton) */
+		.app-header .userinfo {
+			margin-left: auto !important;
+			display: flex !important;
+			flex-direction: column !important;
+			align-items: flex-end !important;
+			gap: 6px !important;
+			text-align: right !important;
+		}
+
+		.app-header .userinfo .user {
+			display: flex !important;
+			gap: 8px !important;
+			align-items: baseline !important;
+			color: #374151 !important;
+		}
+
+		.app-header .userinfo .date {
+			font-weight: 600 !important;
+			color: #374151 !important;
+		}
+
+		/* Bouton déconnexion moderne */
+		.app-header .logout-modern {
+			appearance: none !important;
+			border: 1px solid rgba(255,255,255,0.6) !important;
+			background: linear-gradient(180deg, #4facfe 0%, #00f2fe 100%) !important; /* bleu ciel */
+			color: #0f172a !important;
+			padding: 8px 14px !important;
+			border-radius: 9999px !important; /* pill */
+			font-size: 14px !important;
+			font-weight: 600 !important;
+			box-shadow: 0 6px 12px rgba(79, 172, 254, 0.25) !important; /* ombre douce bleue */
+			transition: transform 0.15s ease, box-shadow 0.15s ease, filter 0.15s ease !important;
+		}
+
+		.app-header .logout-modern:hover {
+			transform: translateY(-1px) !important;
+			box-shadow: 0 8px 16px rgba(79, 172, 254, 0.35) !important;
+			filter: brightness(1.03) !important;
+		}
+
+		.app-header .logout-modern:active {
+			transform: translateY(0) !important;
+			box-shadow: 0 4px 8px rgba(79, 172, 254, 0.25) !important;
+		}
+		.sidebar { 
+			width: 250px !important; 
+			background: #e0e5ec !important; 
+			border-right: none !important; 
+			padding: 20px !important; 
+			min-height: calc(100vh - 80px) !important; 
+		}
+		.sidebar ul { 
+			list-style: none !important; 
+			padding: 0 !important; 
+			margin: 0 !important; 
+		}
+		.sidebar a { 
+			display: flex !important; 
+			align-items: center !important; 
+			gap: 8px !important;
+			padding: 10px 12px !important; 
+			margin-bottom: 10px !important; 
+			text-decoration: none !important; 
+			color: #374151 !important; 
+			background: #e0e5ec !important; 
+			border: none !important; 
+			border-radius: 0px !important; 
+			box-shadow: 6px 6px 12px #c1c6cc, -6px -6px 12px #ffffff !important; 
+			transition: transform 0.15s ease, box-shadow 0.15s ease !important; 
+			font-size: 14px !important; 
+			min-height: 36px !important; 
+		}
+		.sidebar a:hover { 
+			transform: translateY(-1px) !important; 
+			box-shadow: 8px 8px 16px #c1c6cc, -8px -8px 16px #ffffff !important; 
+		}
+		.sidebar a:active { 
+			transform: translateY(0) !important; 
+			box-shadow: inset 4px 4px 8px #c1c6cc, inset -4px -4px 8px #ffffff !important; 
+		}
+		.content { 
+			flex: 1 !important; 
+			padding: 20px !important; 
+			background: #e0e5ec !important; 
+			color: #000000 !important; 
+			min-width: 0 !important; 
+			overflow-x: auto !important; 
+			font-size: 14px !important; 
+			line-height: 1.4 !important; 
+		}
+		footer { 
+			background: #f8f9fa !important; 
+			color: #6b7280 !important; 
+			padding: 15px 20px !important; 
+			text-align: center !important; 
+			border-top: 1px solid #e5e7eb !important; 
+		}
+		
+		/* Forcer les éléments de contenu à s'étaler sur toute la largeur */
+		.content * {
+			max-width: none !important;
+		}
+		
+		.content .table {
+			width: 100% !important;
+			table-layout: auto !important;
+		}
+		
+		.content .dashboard {
+			width: 100% !important;
+		}
+		
+		.content .dashboard .cards {
+			width: 100% !important;
+			grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)) !important;
+		}
+		
+		.content .card {
+			width: 100% !important;
+		}
+		
+		.content .form-row {
+			width: 100% !important;
+		}
+		
+		.content .form-row input,
+		.content .form-row select,
+		.content .form-row textarea {
+			width: 100% !important;
+		}
+		
+		.content .page-header {
+			width: 100% !important;
+			display: flex !important;
+			justify-content: space-between !important;
+		}
+		
+		/* Styles pour les tables en grille */
+		.content .table {
+			display: grid !important;
+			border: 1px solid #e5e7eb !important;
+			border-radius: 8px !important;
+			overflow: hidden !important;
+			background: #ffffff !important;
+		}
+		
+		.content .table thead {
+			display: contents !important;
+		}
+		
+		.content .table tbody {
+			display: contents !important;
+		}
+		
+		.content .table tr {
+			display: grid !important;
+			grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)) !important;
+			border-bottom: 1px solid #e5e7eb !important;
+		}
+		
+		.content .table tr:last-child {
+			border-bottom: none !important;
+		}
+		
+		.content .table th,
+		.content .table td {
+			padding: 8px 12px !important;
+			border-right: 1px solid #e5e7eb !important;
+			display: flex !important;
+			align-items: center !important;
+			min-height: 36px !important;
+		}
+		
+		.content .table th:last-child,
+		.content .table td:last-child {
+			border-right: none !important;
+		}
+		
+		.content .table thead tr {
+			background: #f8f9fa !important;
+			font-weight: 600 !important;
+			color: #374151 !important;
+		}
+		
+		.content .table tbody tr:hover {
+			background: #f9fafb !important;
+		}
+		
+		/* Actions sur la même ligne */
+		.content .table .actions,
+		.content .icon-actions {
+			display: flex !important;
+			gap: 4px !important;
+			align-items: center !important;
+			justify-content: flex-start !important;
+		}
+		
+		/* Styles pour les icônes d'action - ciblage général */
+		.content .icon-btn,
+		.content .icon-actions .icon-btn,
+		.content .table .actions a,
+		.content .table .actions button {
+			display: inline-flex !important;
+			align-items: center !important;
+			justify-content: center !important;
+			width: 24px !important;
+			height: 24px !important;
+			border-radius: 4px !important;
+			border: 1px solid #e5e7eb !important;
+			background: #ffffff !important;
+			color: #6b7280 !important;
+			text-decoration: none !important;
+			transition: all 0.2s ease !important;
+			font-size: 12px !important;
+		}
+		
+		.content .icon-btn:hover,
+		.content .icon-actions .icon-btn:hover,
+		.content .table .actions a:hover,
+		.content .table .actions button:hover {
+			background: #f3f4f6 !important;
+			border-color: #d1d5db !important;
+			color: #374151 !important;
+		}
+		
+		/* Styles pour les boutons de suppression */
+		.content .icon-btn.danger,
+		.content .icon-actions .icon-btn.danger,
+		.content .table .actions a.danger,
+		.content .table .actions button.danger {
+			color: #dc2626 !important;
+			border-color: #fecaca !important;
+		}
+		
+		.content .icon-btn.danger:hover,
+		.content .icon-actions .icon-btn.danger:hover,
+		.content .table .actions a.danger:hover,
+		.content .table .actions button.danger:hover {
+			background: #fef2f2 !important;
+			border-color: #fca5a5 !important;
+			color: #b91c1c !important;
+		}
+		
+		/* Boutons d'ajout d'éléments */
+		.content .btn-add,
+		.content a[href*="add"],
+		.content a[href*="new"],
+		.content a[href*="create"],
+		.content .add-link {
+			display: inline-flex !important;
+			align-items: center !important;
+			gap: 4px !important;
+			padding: 6px 12px !important;
+			background: #00c853 !important;
+			color: #ffffff !important;
+			text-decoration: none !important;
+			border-radius: 4px !important;
+			font-size: 13px !important;
+			font-weight: 600 !important;
+			border: none !important;
+			transition: all 0.2s ease !important;
+			margin-bottom: 12px !important;
+			height: 28px !important;
+		}
+		
+		.content .btn-add:hover,
+		.content a[href*="add"]:hover,
+		.content a[href*="new"]:hover,
+		.content a[href*="create"]:hover,
+		.content .add-link:hover {
+			background: #00a844 !important;
+			transform: translateY(-1px) !important;
+			box-shadow: 0 2px 4px rgba(0, 200, 83, 0.3) !important;
+		}
+		
+		.content .btn-add::before,
+		.content a[href*="add"]::before,
+		.content a[href*="new"]::before,
+		.content a[href*="create"]::before,
+		.content .add-link::before {
+			content: "+" !important;
+			font-size: 16px !important;
+			font-weight: bold !important;
+		}
+		
+		/* Boutons secondaires */
+		.content .btn-secondary,
+		.content .btn-outline {
+			display: inline-flex !important;
+			align-items: center !important;
+			gap: 4px !important;
+			padding: 6px 12px !important;
+			background: #ffffff !important;
+			color: #374151 !important;
+			text-decoration: none !important;
+			border: 1px solid #e5e7eb !important;
+			border-radius: 4px !important;
+			font-size: 13px !important;
+			font-weight: 500 !important;
+			transition: all 0.2s ease !important;
+			margin-bottom: 12px !important;
+			height: 28px !important;
+		}
+		
+		.content .btn-secondary:hover,
+		.content .btn-outline:hover {
+			background: #f8f9fa !important;
+			border-color: #d1d5db !important;
+			transform: translateY(-1px) !important;
+		}
+		
+/* Alertes d'erreur */
+.content .alert-error {
+	background: #fef2f2 !important;
+	border: 1px solid #fecaca !important;
+	color: #dc2626 !important;
+	padding: 12px !important;
+	border-radius: 8px !important;
+	margin-bottom: 16px !important;
+	font-weight: 500 !important;
+}
+
+/* Bouton Retour */
+.content .btn-retour {
+	display: inline-flex !important;
+	align-items: center !important;
+	gap: 8px !important;
+	padding: 8px 16px !important;
+	background: #2C3E50 !important;
+	color: white !important;
+	text-decoration: none !important;
+	border-radius: 6px !important;
+	font-size: 0.875rem !important;
+	font-weight: 500 !important;
+	transition: all 0.2s ease !important;
+	border: none !important;
+}
+
+.content .btn-retour:hover {
+	background: #34495E !important;
+	color: white !important;
+	text-decoration: none !important;
+	transform: translateY(-1px) !important;
+	box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2) !important;
+}
+
+/* Badges de statut */
+.badge {
+	display: inline-block !important;
+	padding: 4px 8px !important;
+	border-radius: 4px !important;
+	font-size: 12px !important;
+	font-weight: 500 !important;
+	text-transform: uppercase !important;
+}
+.badge.bg-green {
+	background: #d4edda !important;
+	color: #155724 !important;
+}
+.badge.bg-yellow {
+	background: #fff3cd !important;
+	color: #856404 !important;
+}
+.badge.bg-gray {
+	background: #e2e3e5 !important;
+	color: #383d41 !important;
+}
+
+/* CSS pour les cartes d'import */
+.import-card-blue {
+	background: #17A2B7 !important;
+	border: 2px solid #0d6efd !important;
+	border-radius: 8px !important;
+	padding: 20px !important;
+	transition: transform 0.2s ease, box-shadow 0.2s ease !important;
+}
+
+.import-card-blue:hover {
+	transform: translateY(-2px) !important;
+	box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15) !important;
+}
+
+.import-card-blue a {
+	text-decoration: none !important;
+	color: inherit !important;
+	display: block !important;
+}
+
+.import-card-blue h3 {
+	margin: 0 0 8px 0 !important;
+	color: #0F172A !important;
+	font-size: 18px !important;
+	font-weight: 600 !important;
+}
+
+.import-card-blue p {
+	margin: 0 !important;
+	color: #0F172A !important;
+	font-size: 14px !important;
+	line-height: 1.4 !important;
+	opacity: 0.9 !important;
+}
+	</style>
+</head>
+<body style="display: flex; flex-direction: column; min-height: 100vh;">
+	<header class="app-header">
+		<div class="logo">
+			<img src="/img/logo_small.png" alt="ARCHIPEL" />
+		</div>
+		<div class="app-meta">
+			<div class="app-title">Archipel <span class="version">v1.0</span></div>
+			<div class="subtitle"><em>Classez, retrouvez, maîtrisez vos archives physiques.</em></div>
+		</div>
+		<div class="userinfo">
+			<div class="date"><%= today %></div>
+			<% if (currentUser) { %>
+				<div class="user">
+					<span class="name"><%= currentUser?.username %></span>
+					<span class="group"><%= currentUser?.group %></span>
+				</div>
+				<form method="post" action="/logout" style="display:inline-block;">
+					<button class="logout-modern" type="submit">Déconnexion</button>
+				</form>
+			<% } else { %>
+				<div class="user"><span class="name">Invité</span></div>
+				<a class="logout-modern" href="/login" style="text-decoration:none;">Connexion</a>
+			<% } %>
+		</div>
+	</header>
+
+	<div class="app-shell" style="flex: 1;">
+		<aside class="sidebar">
+			<nav>
+				<ul>
+					<% const gs = currentUser?.groups ?? currentUser?.group; const groupsArr = Array.isArray(gs) ? gs : (gs ? [gs] : []); const hasAdmin = groupsArr.includes('Administrateur'); const hasArchiviste = groupsArr.includes('Archiviste'); const hasCorrespondant = groupsArr.includes('Correspondant archives'); const hasResponsable = groupsArr.includes('Responsable administratif'); %>
+					<% if (hasAdmin || hasArchiviste) { %>
+					<li><a href="/" style="display: flex; align-items: center; gap: 8px;">
+						<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="flex-shrink: 0;">
+							<rect x="3" y="3" width="7" height="7"/>
+							<rect x="14" y="3" width="7" height="7"/>
+							<rect x="14" y="14" width="7" height="7"/>
+							<rect x="3" y="14" width="7" height="7"/>
+						</svg>
+						Tableau de bord
+					</a></li>
+					<li><a href="/profil" style="display: flex; align-items: center; gap: 8px;">
+						<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="flex-shrink: 0;">
+							<circle cx="12" cy="8" r="4"/>
+							<path d="M4 20c0-4 4-6 8-6s8 2 8 6"/>
+						</svg>
+						Mon profil
+					</a></li>
+					<% } %>
+					<% if (hasAdmin) { %>
+						<li><a href="/entities" style="display: flex; align-items: center; gap: 8px;">
+							<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="flex-shrink: 0;">
+								<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+								<circle cx="9" cy="7" r="4"/>
+								<path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
+								<path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+							</svg>
+							Entités
+						</a></li>
+						<li><a href="/users" style="display: flex; align-items: center; gap: 8px;">
+							<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="flex-shrink: 0;">
+								<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/>
+								<circle cx="9" cy="7" r="4"/>
+								<path d="M22 21v-2a4 4 0 0 0-3-3.87"/>
+								<path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+							</svg>
+							Utilisateurs
+						</a></li>
+						<li><a href="/depots" style="display: flex; align-items: center; gap: 8px;">
+							<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="flex-shrink: 0;">
+								<path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/>
+								<polyline points="3.27,6.96 12,12.01 20.73,6.96"/>
+								<line x1="12" y1="22.08" x2="12" y2="12"/>
+							</svg>
+							Dépôts d'archives
+						</a></li>
+						<li><a href="/salles" style="display: flex; align-items: center; gap: 8px;">
+							<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="flex-shrink: 0;">
+								<rect x="3" y="4" width="18" height="18" rx="2" ry="2"/>
+								<line x1="16" y1="2" x2="16" y2="6"/>
+								<line x1="8" y1="2" x2="8" y2="6"/>
+								<line x1="3" y1="10" x2="21" y2="10"/>
+							</svg>
+							Salles d'archives
+						</a></li>
+						<li><a href="/classes" style="display: flex; align-items: center; gap: 8px;">
+							<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="flex-shrink: 0;">
+								<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/>
+								<path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>
+							</svg>
+							Classes de dossiers
+						</a></li>
+						<li><a href="/pieces" style="display: flex; align-items: center; gap: 8px;">
+							<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="flex-shrink: 0;">
+								<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+								<polyline points="14,2 14,8 20,8"/>
+								<line x1="16" y1="13" x2="8" y2="13"/>
+								<line x1="16" y1="17" x2="8" y2="17"/>
+								<polyline points="10,9 9,9 8,9"/>
+							</svg>
+							Pièces de dossiers
+						</a></li>
+						<li><a href="/historique" style="display: flex; align-items: center; gap: 8px;">
+							<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="flex-shrink: 0;">
+								<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
+								<path d="M3 3v5h5"/>
+								<path d="M12 7v5l4 2"/>
+							</svg>
+							Historique
+						</a></li>
+						<li><a href="/admin/sauvegarde" style="display: flex; align-items: center; gap: 8px;">
+							<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="flex-shrink: 0;">
+								<ellipse cx="12" cy="5" rx="9" ry="3"/>
+								<path d="M3 5v14c0 1.66 4.03 3 9 3s9-1.34 9-3V5"/>
+								<path d="M3 12c0 1.66 4.03 3 9 3s9-1.34 9-3"/>
+								<path d="M12 1v6"/>
+								<path d="M8 3l4 4 4-4"/>
+							</svg>
+							Sauvegarde
+						</a></li>
+						<li><a href="/admin/import" style="display: flex; align-items: center; gap: 8px;">
+							<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="flex-shrink: 0;">
+								<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+								<polyline points="7,10 12,15 17,10"/>
+								<line x1="12" y1="15" x2="12" y2="3"/>
+							</svg>
+							Import
+						</a></li>
+						<li><a href="/archiviste/rapports" style="display: flex; align-items: center; gap: 8px;">
+							<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="flex-shrink: 0;">
+								<path d="M3 3v18h18"/>
+								<path d="M18.7 8l-5.1 5.2-2.8-2.7L7 14.3"/>
+							</svg>
+							Indicateurs & stats
+						</a></li>
+					<% } %>
+					<% if (hasArchiviste) { %>
+						<li><a href="/archiviste/dossiers">
+							<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-right: 8px; vertical-align: middle;">
+								<path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/>
+							</svg>
+							Dossiers
+						</a></li>
+						<li><a href="/archiviste/recherche">
+							<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-right: 8px; vertical-align: middle;">
+								<circle cx="11" cy="11" r="8"/>
+								<path d="m21 21-4.35-4.35"/>
+							</svg>
+							Recherche
+						</a></li>
+						<li><a href="/archiviste/positionnement">
+							<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-right: 8px; vertical-align: middle;">
+								<path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/>
+								<circle cx="12" cy="10" r="3"/>
+							</svg>
+							Positionnement
+						</a></li>
+						<li>
+							<div style="color:#2C3E50; font-weight:600; padding:10px 14px; margin-bottom:0px;">
+								<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-right: 8px; vertical-align: middle;">
+									<path d="M6 9l6 6 6-6"/>
+								</svg>
+								Communication
+							</div>
+							<div style="padding-left:20px; margin:0 0 8px 0;">
+								<div><a href="/archiviste/reservations">
+									<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-right: 6px; vertical-align: middle;">
+										<path d="M9 12l2 2 4-4"/>
+										<path d="M21 12c-1 0-3-1-3-3s2-3 3-3 3 1 3 3-2 3-3 3"/>
+										<path d="M3 12c1 0 3-1 3-3s-2-3-3-3-3 1-3 3 2 3 3 3"/>
+										<path d="M13 12h3l-3-3"/>
+										<path d="M11 12H8l3-3"/>
+									</svg>
+									Réservations
+								</a></div>
+								<div><a href="/archiviste/prelevements">
+									<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-right: 6px; vertical-align: middle;">
+										<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
+										<path d="M3 3v5h5"/>
+										<path d="M12 7v5l4 2"/>
+									</svg>
+									Prélèvements
+								</a></div>
+								<div><a href="/archiviste/communication/relance">
+									<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-right: 6px; vertical-align: middle;">
+										<path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/>
+										<path d="M21 3v5h-5"/>
+										<path d="M21 13v5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h5"/>
+									</svg>
+									Relance
+								</a></div>
+							</div>
+						</li>
+						<li><a href="/archiviste/elimination/liste">
+							<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-right: 8px; vertical-align: middle;">
+								<polyline points="3,6 5,6 21,6"/>
+								<path d="m19,6v14a2,2 0 0,1 -2,2H7a2,2 0 0,1 -2,-2V6m3,0V4a2,2 0 0,1 2,-2h4a2,2 0 0,1 2,2v2"/>
+								<line x1="10" y1="11" x2="10" y2="17"/>
+								<line x1="14" y1="11" x2="14" y2="17"/>
+							</svg>
+							Elimination
+						</a></li>
+						<li><a href="/archiviste/rapports">
+							<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-right: 8px; vertical-align: middle;">
+								<path d="M3 3v18h18"/>
+								<path d="M18.7 8l-5.1 5.2-2.8-2.7L7 14.3"/>
+							</svg>
+							Indicateurs & stats
+						</a></li>
+						<li><a href="/archiviste/import">
+							<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-right: 8px; vertical-align: middle;">
+								<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+								<polyline points="7,10 12,15 17,10"/>
+								<line x1="12" y1="15" x2="12" y2="3"/>
+							</svg>
+							Import
+						</a></li>
+						<li><a href="/archiviste/export">
+							<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-right: 8px; vertical-align: middle;">
+								<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+								<polyline points="17,8 12,3 7,8"/>
+								<line x1="12" y1="3" x2="12" y2="15"/>
+							</svg>
+							Export
+						</a></li>
+					<% } %>
+					<% if (hasCorrespondant) { %>
+                    <li><a href="/correspondant/profil" style="display: flex; align-items: center; gap: 8px;">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="flex-shrink: 0;">
+                                <circle cx="12" cy="8" r="4"/>
+                                <path d="M4 20c0-4 4-6 8-6s8 2 8 6"/>
+                            </svg>
+                            Mon profil
+                        </a></li>
+                    <li><a href="/correspondant/recherche" style="display: flex; align-items: center; gap: 8px;">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="flex-shrink: 0;">
+                                <circle cx="11" cy="11" r="8"/>
+                                <path d="m21 21-4.35-4.35"/>
+                            </svg>
+                            Recherche
+                        </a></li>
+						<li>
+							<div style="display:flex; align-items:center; gap:8px; color:#0F172A; opacity:0.9;">
+								<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="flex-shrink:0;">
+									<polyline points="6 9 12 15 18 9"/>
+								</svg>
+								<span>Lot de versement</span>
+							</div>
+							<ul style="list-style:none; margin:6px 0 10px 64px; padding:0; display:grid; gap:8px;">
+								<li>
+									<a href="/correspondant/versements#creation" style="display:flex; align-items:center; gap:8px; color:#0F172A; opacity:0.9; padding:6px 10px; border-left:3px solid #0d6efd; width:85%; margin-left:auto; border:1px solid #e5e7eb; border-radius:8px; background:#FFFFFF;">
+										<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
+										Création
+									</a>
+								</li>
+								<li>
+									<a href="/correspondant/versements/edition" style="display:flex; align-items:center; gap:8px; color:#0F172A; opacity:0.9; padding:6px 10px; border-left:3px solid #0d6efd; width:85%; margin-left:auto; border:1px solid #e5e7eb; border-radius:8px; background:#FFFFFF;">
+										<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+										Edition
+									</a>
+								</li>
+							<li>
+								<a href="/correspondant/versements/export" style="display:flex; align-items:center; gap:8px; color:#0F172A; opacity:0.9; padding:6px 10px; border-left:3px solid #0d6efd; width:85%; margin-left:auto; border:1px solid #e5e7eb; border-radius:8px; background:#FFFFFF;">
+										<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7,10 12,15 17,10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+										Export
+									</a>
+								</li>
+							</ul>
+						</li>
+						<li><a href="/correspondant/reservations" style="display: flex; align-items: center; gap: 8px;">
+							<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="flex-shrink: 0;">
+								<path d="M9 12l2 2 4-4"/>
+								<path d="M21 12c-1 0-3-1-3-3s2-3 3-3 3 1 3 3-2 3-3 3"/>
+								<path d="M3 12c1 0 3-1 3-3s-2-3-3-3-3 1-3 3 2 3 3 3"/>
+								<path d="M13 12h3l-3-3"/>
+								<path d="M11 12H8l3-3"/>
+							</svg>
+							Mes réservations
+						</a></li>
+						<li><a href="/correspondant/prelevements" style="display: flex; align-items: center; gap: 8px;">
+							<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="flex-shrink: 0;">
+								<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
+								<path d="M3 3v5h5"/>
+								<path d="M12 7v5l4 2"/>
+							</svg>
+							Mes prélèvements
+						</a></li>
+                        
+						<!-- Lien Réinitialiser mon mot de passe retiré pour Correspondant -->
+					<% } %>
+					<% if (hasResponsable) { %>
+						<li><a href="/responsable/profil" style="display: flex; align-items: center; gap: 8px;">
+							<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="flex-shrink: 0;">
+								<circle cx="12" cy="8" r="4"/>
+								<path d="M4 20c0-4 4-6 8-6s8 2 8 6"/>
+							</svg>
+							Mon profil
+						</a></li>
+                    <li><a href="/responsable/recherche" style="display: flex; align-items: center; gap: 8px;">
+							<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="flex-shrink: 0;">
+								<circle cx="11" cy="11" r="8"/>
+								<path d="m21 21-4.35-4.35"/>
+							</svg>
+							Recherche
+						</a></li>
+						<li><a href="/responsable/reservations" style="display: flex; align-items: center; gap: 8px;">
+							<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="flex-shrink: 0;">
+								<path d="M9 12l2 2 4-4"/>
+								<path d="M21 12c-1 0-3-1-3-3s2-3 3-3 3 1 3 3-2 3-3 3"/>
+								<path d="M3 12c1 0 3-1 3-3s-2-3-3-3-3 1-3 3 2 3 3 3"/>
+								<path d="M13 12h3l-3-3"/>
+								<path d="M11 12H8l3-3"/>
+							</svg>
+							Réservations
+						</a></li>
+						<li><a href="/responsable/prelevements" style="display: flex; align-items: center; gap: 8px;">
+							<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="flex-shrink: 0;">
+								<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
+								<path d="M3 3v5h5"/>
+								<path d="M12 7v5l4 2"/>
+							</svg>
+							Prélèvements
+						</a></li>
+						<li><a href="/responsable/elimination" style="display: flex; align-items: center; gap: 8px;">
+							<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="flex-shrink: 0;">
+								<polyline points="3,6 5,6 21,6"/>
+								<path d="m19,6v14a2,2 0 0,1 -2,2H7a2,2 0 0,1 -2,-2V6m3,0V4a2,2 0 0,1 2,-2h4a2,2 0 0,1 2,2v2"/>
+								<line x1="10" y1="11" x2="10" y2="17"/>
+								<line x1="14" y1="11" x2="14" y2="17"/>
+							</svg>
+							Elimination
+						</a></li>
+						<li><a href="/responsable/entites" style="display: flex; align-items: center; gap: 8px;">
+							<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="flex-shrink: 0;">
+								<rect x="3" y="3" width="7" height="7"/>
+								<rect x="14" y="3" width="7" height="7"/>
+								<rect x="14" y="14" width="7" height="7"/>
+								<rect x="3" y="14" width="7" height="7"/>
+								<line x1="10" y1="10" x2="14" y2="10"/>
+								<line x1="10" y1="14" x2="14" y2="14"/>
+								<line x1="10.5" y1="10" x2="10.5" y2="14"/>
+								<line x1="13.5" y1="10" x2="13.5" y2="14"/>
+							</svg>
+							Mes entités
+						</a></li>
+						<!-- Lien Réinitialiser mon mot de passe retiré pour Responsable -->
+					<% } %>
+				</ul>
+			</nav>
+		</aside>
+		<main class="content">
+			<%- body %>
+		</main>
+	</div>
+	
+	<footer style="background: #f8f9fa; border-top: 1px solid #dee2e6; padding: 15px 20px; text-align: center; color: #6c757d; font-size: 14px; margin-top: auto;">
+		Archipel v1.0 – Gestion des archives physiques | © 2025 Tous droits réservés
+	</footer>
+</body>
+</html>

@@ -1,0 +1,101 @@
+<section>
+    <h2>Lot de versement</h2>
+    <% if (typeof success !== 'undefined' && success) { %>
+        <div class="alert" style="background: #0f2a1d; border-color: var(--green); color: var(--green); margin-bottom: 16px;">
+            <%= success %>
+        </div>
+    <% } %>
+    <% if (typeof error !== 'undefined' && error) { %>
+        <div class="alert" style="background: #1f1111; border-color: #ff6b6b; color: #ff6b6b; margin-bottom: 16px;">
+            <%= error %>
+        </div>
+    <% } %>
+
+    <div id="creation" style="background:#17A2B7; border:2px solid #0d6efd; border-radius:8px; padding:16px;">
+        <form method="post" action="/correspondant/versements/lots" style="display:flex; gap:12px; align-items:end; flex-wrap:wrap;">
+            <div style="display:grid; gap:6px;">
+                <label for="code_lot">Code lot (optionnel)</label>
+                <input id="code_lot" name="code_lot" maxlength="32" placeholder="Ex: LOT-2025-0001" />
+            </div>
+            <div>
+                <button class="btn" type="submit" style="background:#FFFFFF; color:#0F172A; border:2px solid #0d6efd;">Créer le lot</button>
+            </div>
+        </form>
+    </div>
+
+    <div style="margin-top:16px; background:#ffffff; border:1px solid #e5e7eb; border-radius:8px; padding:14px;">
+        <form method="get" action="/correspondant/versements" style="display:flex; gap:10px; align-items:end; flex-wrap:wrap;">
+            <div style="display:grid; gap:6px;">
+                <label for="code_lot_filter">Code lot contient</label>
+                <input id="code_lot_filter" name="code_lot" value="<%= code_lot || '' %>" placeholder="Rechercher..." />
+            </div>
+            <div>
+                <button class="btn" type="submit" style="background:#FFFFFF; color:#0F172A; border:2px solid #0d6efd;">Filtrer</button>
+                <a class="btn secondary" href="/correspondant/versements" style="background:#FFFFFF; color:#0F172A; border:2px solid #0d6efd;">Réinitialiser</a>
+            </div>
+        </form>
+
+        <% if (lots && lots.length) { %>
+        <table class="table" style="margin-top:12px;">
+            <thead>
+                <tr>
+                    <th>ID lot</th>
+                    <th>Code lot</th>
+                    <th>Date de création</th>
+                    <th>Créé par</th>
+                    <th>Statut</th>
+                    <th>UC</th>
+                    <th>Dossiers</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+            <% lots.forEach(function(l){ %>
+                <tr>
+                    <td><%= l.id_lot %></td>
+                    <td><%= l.code_lot %></td>
+                    <td><%= (function(v){ try { if(!v) return ''; if (typeof v === 'string') { return v.replace('T',' ').slice(0,16); } return new Date(v).toLocaleString('fr-FR'); } catch(e) { return String(v).slice(0,16); } })(l.date_creation) %></td>
+                    <td><%= l.cree_par_username || l.cree_par %></td>
+                    <td><span class="badge <%= l.statut==='en-cours' ? 'bg-green' : 'bg-gray' %>"><%= l.statut %></span></td>
+                    <td><%= l.nb_uc %></td>
+                    <td><%= l.nb_dossiers %></td>
+                    <td>
+                        <% if (l.statut === 'en-cours') { %>
+                        <form method="post" action="/correspondant/versements/lots/<%= l.id_lot %>/cloturer" class="js-cloturer-lot" style="display:inline;">
+                            <button class="btn secondary" type="submit">Clôturer</button>
+                        </form>
+                        <% } %>
+                    </td>
+                </tr>
+            <% }) %>
+            </tbody>
+        </table>
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-top:8px;">
+            <div class="muted">Total: <%= total %></div>
+            <div style="display:flex; gap:6px;">
+                <% const prev = Math.max(1, (page||1)-1); const next = (page||1)+1; const lastPage = Math.max(1, Math.ceil((total||0)/(pageSize||10))); %>
+                <% if ((page||1) > 1) { %>
+                    <a class="btn" href="/correspondant/versements?page=<%= prev %>&code_lot=<%= encodeURIComponent(code_lot||'') %>" style="background:#FFFFFF; color:#0F172A; border:2px solid #0d6efd;">Précédent</a>
+                <% } %>
+                <% if ((page||1) < lastPage) { %>
+                    <a class="btn" href="/correspondant/versements?page=<%= next %>&code_lot=<%= encodeURIComponent(code_lot||'') %>" style="background:#FFFFFF; color:#0F172A; border:2px solid #0d6efd;">Suivant</a>
+                <% } %>
+            </div>
+        </div>
+        <script nonce="<%= nonce %>">
+        (function(){
+            var forms = document.querySelectorAll('.js-cloturer-lot');
+            forms.forEach(function(f){
+                f.addEventListener('submit', function(e){
+                    if(!confirm('Clôturer ce lot ?')) { e.preventDefault(); }
+                });
+            });
+        })();
+        </script>
+        <% } else { %>
+            <p class="muted" style="margin-top:12px;">Aucun lot trouvé.</p>
+        <% } %>
+    </div>
+</section>
+
+

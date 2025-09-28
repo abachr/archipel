@@ -1,0 +1,125 @@
+<section>
+	<div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 24px;">
+		<h1 style="display: flex; align-items: center; gap: 12px; margin: 0;">
+			<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="flex-shrink: 0;">
+				<path d="M3 3v18h18"/>
+				<path d="M18.7 8l-5.1 5.2-2.8-2.7L7 14.3"/>
+			</svg>
+			Diagramme : dossiers par entités
+		</h1>
+		<a href="/archiviste/rapports" class="btn-retour">
+			<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+				<path d="M19 12H5"/>
+				<path d="M12 19l-7-7 7-7"/>
+			</svg>
+			Retour
+		</a>
+	</div>
+	
+	<div style="margin-top: 24px;">
+		<div class="card chart-card">
+			<div class="card-title" style="color: #0000FF;">Nombre de dossiers par entité</div>
+			<div class="chart-container">
+				<% 
+				// Trouver la valeur maximale pour l'échelle
+				const valeursDossiers = stats.dossiers_par_entites.map(d => parseInt(d.nb_dossiers) || 0);
+				const maxDossiers = valeursDossiers.length > 0 ? Math.max(...valeursDossiers) : 1;
+				%>
+				
+				<div class="bar-chart">
+					<% stats.dossiers_par_entites.forEach(function(entite) { 
+						const nbDossiers = parseInt(entite.nb_dossiers) || 0;
+						const pourcentage = maxDossiers > 0 ? (nbDossiers / maxDossiers) * 100 : 0;
+					%>
+						<div class="bar-item">
+							<div class="bar-label"><%= entite.nom_court %></div>
+							<div class="bar-container">
+								<div class="bar-fill" style="width: <%= Math.max(pourcentage, 2) %>%"></div>
+								<span class="bar-value"><%= nbDossiers %></span>
+							</div>
+						</div>
+					<% }) %>
+				</div>
+			</div>
+		</div>
+	</div>
+</section>
+
+<style>
+.card {
+	background: #2C3E50;
+	border-radius: 8px;
+	padding: 16px;
+	box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+	border: 1px solid #34495E;
+	max-width: 600px;
+	margin: 0 auto;
+}
+
+.card-title {
+	font-size: 1rem;
+	font-weight: 600;
+	color: #ECF0F1;
+	margin-bottom: 8px;
+}
+
+.chart-card {
+	background: #ffffff !important;
+}
+
+.chart-container {
+	margin-top: 12px;
+}
+
+.bar-chart {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+	padding: 12px 0;
+}
+
+.bar-item {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	padding: 4px 0;
+}
+
+.bar-label {
+	font-size: 0.75rem;
+	color: #2C3E50;
+	font-weight: 500;
+	min-width: 80px;
+	text-align: right;
+}
+
+.bar-container {
+	flex: 1;
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	position: relative;
+}
+
+.bar-fill {
+	height: 16px;
+	background: linear-gradient(90deg, #10B981, #34D399);
+	border-radius: 8px;
+	transition: all 0.3s ease;
+	position: relative;
+	min-width: 4px;
+}
+
+.bar-fill:hover {
+	background: linear-gradient(90deg, #059669, #10B981);
+	transform: scaleY(1.1);
+}
+
+.bar-value {
+	font-size: 0.75rem;
+	color: #2C3E50;
+	font-weight: 600;
+	min-width: 25px;
+	text-align: left;
+}
+</style>

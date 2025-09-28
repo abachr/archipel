@@ -1,0 +1,54 @@
+<section>
+	<h2><%= title %></h2>
+	<% if (errors && errors.length) { %>
+		<ul class="errors">
+			<% errors.forEach(e => { %>
+				<li><%= e.msg %></li>
+			<% }) %>
+		</ul>
+	<% } %>
+	<form method="post" action="<%= salle && salle.id_salle ? ('/salles/' + salle.id_salle + '/edit') : '/salles/new' %>" style="background: #17A2B7; padding: 20px; border-radius: 8px; border: 2px solid #0d6efd;">
+		<div class="form-row" style="display:grid; grid-template-columns: repeat(3, minmax(160px, 1fr)); gap:12px; align-items:end;">
+			<div style="display:grid; gap:6px;">
+				<label for="id_depot">Dépôt</label>
+				<select id="id_depot" name="id_depot" required>
+					<option value="">-- Sélectionner --</option>
+					<% (depots||[]).forEach(d => { %>
+						<option value="<%= d.id_depot %>" <%= (salle && String(salle.id_depot)===String(d.id_depot)) ? 'selected' : '' %>><%= d.nom_depot %></option>
+					<% }) %>
+				</select>
+			</div>
+			<div style="display:grid; gap:6px;">
+				<label for="numero_salle">Numéro de salle</label>
+				<input id="numero_salle" name="numero_salle" type="text" value="<%= salle.numero_salle || '' %>" maxlength="64" required />
+			</div>
+			<div style="display:grid; gap:6px;">
+				<label for="nb_rangees">Nombre de rangées</label>
+				<input id="nb_rangees" name="nb_rangees" type="number" min="1" step="1" value="<%= salle.nb_rangees || '' %>" required />
+			</div>
+		</div>
+		<div class="form-row" style="display:grid; grid-template-columns: repeat(3, minmax(160px, 1fr)); gap:12px; align-items:end;">
+			<div style="display:grid; gap:6px;">
+				<label for="nb_travees">Nombre de travées</label>
+				<input id="nb_travees" name="nb_travees" type="number" min="1" step="1" value="<%= salle.nb_travees || '' %>" required />
+			</div>
+			<div style="display:grid; gap:6px;">
+				<label for="nb_tablettes">Nombre de tablettes</label>
+				<input id="nb_tablettes" name="nb_tablettes" type="number" min="1" step="1" value="<%= salle.nb_tablettes || '' %>" required />
+			</div>
+			<div style="display:grid; gap:6px;">
+				<label for="capacite_tablette">Capacité par tablette</label>
+				<input id="capacite_tablette" name="capacite_tablette" type="number" min="1" step="1" value="<%= salle.capacite_tablette || '' %>" required />
+			</div>
+		</div>
+		<div class="form-row" style="margin-top:12px; margin-bottom:12px; display:flex; gap:8px; align-items:center; justify-content:flex-start;">
+			<button class="btn small" type="submit"><%= salle && salle.id_salle ? 'Enregistrer' : 'Créer' %></button>
+			<a class="btn small secondary" href="/salles">Retour</a>
+		</div>
+	</form>
+	<p class="muted" style="margin-top:8px;">
+		Rangées, travées et tablettes sont numérotées de 1 à n.
+	</p>
+</section>
+
+

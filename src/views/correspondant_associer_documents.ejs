@@ -1,0 +1,139 @@
+<section>
+    <div class="search-form-container" style="background:#f5f7fa; border:1px solid #e5e7eb; border-radius:12px; padding:24px; box-shadow:0 1px 3px rgba(0,0,0,.05); margin-bottom:16px;">
+		<div class="search-form-header" style="display:flex; align-items:center; gap:8px;">
+			<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+				<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+				<polyline points="14,2 14,8 20,8"/>
+				<line x1="16" y1="13" x2="8" y2="13"/>
+				<line x1="16" y1="17" x2="8" y2="17"/>
+				<polyline points="10,9 9,9 8,9"/>
+			</svg>
+			<h2 style="margin:0;">Associer des documents</h2>
+		</div>
+		<p style="margin: 0 0 20px 0; color: #6b7280; font-size: 14px;">Recherchez un dossier pour y associer des documents.</p>
+		
+		<form method="get" action="/correspondant/associer-documents">
+			<div class="search-form-grid" style="display:grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap:16px;">
+				<div class="search-form-field">
+					<label for="id_entite">Entité</label>
+					<select name="id_entite" id="id_entite" onchange="this.form.submit()">
+						<option value="">-- toutes --</option>
+						<% (entites||[]).forEach(e => { %>
+							<option value="<%= e.id_entite %>" <%= String(q.id_entite||'')===String(e.id_entite)?'selected':'' %>><%= e.nom_court %></option>
+						<% }) %>
+					</select>
+				</div>
+				
+				<div class="search-form-field">
+					<label for="id_classe">Classe</label>
+					<select name="id_classe" id="id_classe">
+						<option value="">-- toutes --</option>
+						<% (classes||[]).forEach(c => { %>
+							<option value="<%= c.id_classe %>" <%= String(q.id_classe||'')===String(c.id_classe)?'selected':'' %>><%= c.code_classe %> - <%= c.intitule %></option>
+						<% }) %>
+					</select>
+				</div>
+				
+				<div class="search-form-field">
+					<label for="annee_debut">Année début</label>
+					<input name="annee_debut" id="annee_debut" type="number" value="<%= q.annee_debut||'' %>" placeholder="Ex: 2020" />
+				</div>
+				
+				<div class="search-form-field">
+					<label for="annee_fin">Année fin</label>
+					<input name="annee_fin" id="annee_fin" type="number" value="<%= q.annee_fin||'' %>" placeholder="Ex: 2024" />
+				</div>
+				
+				<div class="search-form-field">
+					<label for="id_dossier">ID dossier</label>
+					<input name="id_dossier" id="id_dossier" type="number" value="<%= q.id_dossier||'' %>" placeholder="Ex: 12345" />
+				</div>
+				
+				<div class="search-form-field">
+					<label for="numero_uc">Numéro UC</label>
+					<input name="numero_uc" id="numero_uc" maxlength="64" value="<%= q.numero_uc||'' %>" placeholder="Ex: UC-2024-001" />
+				</div>
+				
+				<div class="search-form-field" style="grid-column: 1 / -1;">
+					<label for="objet_q">Objet contient</label>
+					<input name="objet_q" id="objet_q" maxlength="255" value="<%= q.objet_q||'' %>" placeholder="Mots-clés à rechercher dans l'objet du dossier..." />
+				</div>
+			</div>
+			
+			<div class="search-form-actions" style="margin-top:16px; display:flex; gap:12px;">
+				<button class="btn btn-primary" type="submit">
+					<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+						<circle cx="11" cy="11" r="8"/>
+						<path d="m21 21-4.35-4.35"/>
+					</svg>
+					Rechercher
+				</button>
+				<a class="btn btn-secondary" href="/correspondant/associer-documents">
+					<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+						<path d="M3 6h18"/>
+						<path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/>
+						<path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/>
+					</svg>
+					Réinitialiser
+				</a>
+			</div>
+		</form>
+	</div>
+
+	<script src="/js/associer_documents.js"></script>
+	
+<div class="search-results-card" style="background:#ffffff; border:1px solid #e5e7eb; border-radius:12px; padding:16px 20px; box-shadow:0 1px 3px rgba(0,0,0,.06); margin-top:12px;">
+    <% var resCount = (results||[]).length; %>
+    <div class="search-results-header">
+        <div class="search-results-count">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-right: 8px; vertical-align: middle;">
+                <path d="M9 12l2 2 4-4"/>
+                <path d="M21 12c-1 0-3-1-3-3s2-3 3-3 3 1 3 3-2 3-3 3"/>
+                <path d="M3 12c1 0 3-1 3-3s-2-3-3-3-3 1-3 3 2 3 3 3"/>
+            </svg>
+            <%= resCount ? (resCount + ' résultat' + (resCount>1?'s':'') + ' (Cliquer sur le numéro de dossier pour voir les détails)') : 'Aucun résultat' %>
+        </div>
+    </div>
+
+	<% if (resCount) { %>
+		<h3>Résultats</h3>
+		<table class="table">
+			<thead>
+				<tr>
+					<th>#Dossier</th>
+					<th>UC</th>
+					<th>Objet</th>
+					<th>Entité</th>
+					<th>Classe</th>
+					<th>Années</th>
+					<th>Statut</th>
+					<th>Expl.</th>
+					<th>Actions</th>
+				</tr>
+			</thead>
+			<tbody>
+				<% results.forEach(d => { %>
+					<tr>
+						<td><a href="/archiviste/dossiers/<%= d.id_dossier %>"><%= d.id_dossier %></a></td>
+						<td><%= d.numero_uc %></td>
+						<td><%= d.objet %></td>
+						<td><%= d.entite %></td>
+						<td><%= d.code_classe %></td>
+						<td><%= d.annee_debut %> - <%= d.annee_fin %></td>
+						<td><%= d.statut %></td>
+						<td><%= d.exemplaire %></td>
+						<td>
+							<a class="btn small" href="/correspondant/dossiers/<%= d.id_dossier %>/documents">Afficher doc</a>
+						</td>
+					</tr>
+				<% }) %>
+			</tbody>
+		</table>
+<% } else if (typeof q !== 'undefined' && (q.id_entite || q.id_classe || q.annee_debut || q.annee_fin || q.id_dossier || q.numero_uc || q.objet_q)) { %>
+    <div class="search-results-header"><div class="search-results-count">Aucun dossier trouvé avec ces critères de recherche.</div></div>
+<% } else { %>
+    <div class="search-results-header"><div class="search-results-count">Utilisez le formulaire ci-dessus pour rechercher des dossiers.</div></div>
+<% } %>
+</div>
+</section>
+

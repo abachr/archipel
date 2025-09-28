@@ -1,0 +1,30 @@
+<section>
+	<h2>Prélèvement #<%= prel.id_prelevement %> — Dossier #<%= prel.id_dossier %></h2>
+	<dl class="kv">
+		<dt>Date prélèvement</dt><dd><%= (function(v){ try { if(!v) return ''; if (typeof v === 'string') { return v.replace('T',' ').slice(0,16); } return new Date(v).toLocaleString('fr-FR'); } catch(e) { return String(v).slice(0,16); } })(prel.date_prelevement) %></dd>
+		<dt>Statut</dt><dd><%= prel.statut %></dd>
+	</dl>
+
+	<form method="post" action="/archiviste/prelevements/<%= prel.id_prelevement %>/reintegrer">
+		<div class="form-row">
+			<label>Date de réintégration</label>
+			<input type="date" name="date_reintegration" value="<%= (prel.date_reintegration ? String(prel.date_reintegration).slice(0,10) : (today || new Date().toISOString().slice(0,10))) %>" />
+		</div>
+		<div class="form-actions">
+			<button class="btn" type="submit" style="background:#FFFFFF; color:#0F172A; border:2px solid #0d6efd;">Enregistrer</button>
+			<a class="btn secondary" href="/archiviste/prelevements" style="background:#FFFFFF; color:#0F172A; border:2px solid #0d6efd;">Retour</a>
+		</div>
+	</form>
+</section>
+
+
+
+
+
+
+
+
+
+
+
+

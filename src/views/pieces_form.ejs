@@ -1,0 +1,33 @@
+<section>
+	<h1><%= piece && piece.id_piece ? 'Modifier une pièce' : 'Nouvelle pièce' %></h1>
+	<form method="post" action="<%= piece && piece.id_piece ? ('/pieces/' + piece.id_piece + '/edit') : '/pieces/new' %>" accept-charset="UTF-8" style="background: #17A2B7; padding: 20px; border-radius: 8px; border: 2px solid #0d6efd;">
+		<div class="form-row" style="display:grid; grid-template-columns: repeat(2, minmax(200px, 1fr)); gap:12px; align-items:end;">
+			<div style="display:grid; gap:6px;">
+				<label>Titre</label>
+				<input name="titre" required maxlength="255" value="<%= piece.titre || '' %>" />
+			</div>
+			<div style="display:grid; gap:6px;">
+				<label>Classe</label>
+				<select name="id_classe" required>
+					<option value="">-- Sélectionner --</option>
+					<% (classes||[]).forEach(function(c){ %>
+						<option value="<%= c.id_classe %>" <%= (piece.id_classe && String(piece.id_classe)===String(c.id_classe)) ? 'selected' : '' %>><%= c.entite %> · <%= c.code_classe %> — <%= c.intitule %></option>
+					<% }) %>
+				</select>
+			</div>
+		</div>
+
+		<div class="form-actions" style="margin-top:12px; margin-bottom:12px; display:flex; gap:8px; align-items:center; justify-content:flex-start !important;">
+			<button class="btn small" type="submit"><%= piece && piece.id_piece ? 'Enregistrer' : 'Créer' %></button>
+			<a class="btn small secondary" href="/pieces">Retour</a>
+		</div>
+		<% if (errors && errors.length) { %>
+			<ul class="alert">
+				<% errors.forEach(function(e){ %>
+					<li><%= e.msg %></li>
+				<% }) %>
+			</ul>
+		<% } %>
+	</form>
+</section>
+

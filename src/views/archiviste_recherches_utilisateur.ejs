@@ -1,0 +1,67 @@
+<section>
+	<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+		<h1>Nombre de recherches par utilisateur</h1>
+		<a href="/archiviste/rapports" class="btn-retour">
+			<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+				<path d="M19 12H5"/>
+				<path d="M12 19l-7-7 7-7"/>
+			</svg>
+			Retour
+		</a>
+	</div>
+	
+	<!-- Formulaire de filtre par groupe -->
+	<form method="GET" class="filters-form" style="background:#17A2B7; padding: 20px; border-radius: 8px; margin-bottom: 20px; border:2px solid #0d6efd;">
+		<div style="display: flex; gap: 15px; align-items: center;">
+			<div>
+				<label for="groupe">Filtrer par groupe :</label>
+				<select id="groupe" name="groupe" style="margin-left: 10px;">
+					<option value="">Tous les groupes</option>
+					<% groupes.forEach(groupe => { %>
+						<option value="<%= groupe.group_name %>" <%= groupe_selectionne == groupe.group_name ? 'selected' : '' %>>
+							<%= groupe.group_name %>
+						</option>
+					<% }) %>
+				</select>
+			</div>
+			<button type="submit" class="btn btn-primary" style="background:#FFFFFF; color:#0F172A; border:2px solid #0d6efd;">Filtrer</button>
+			<% if (groupe_selectionne) { %>
+				<a href="/archiviste/rapports/recherches-utilisateur" class="btn btn-secondary" style="background:#FFFFFF; color:#0F172A; border:2px solid #0d6efd;">Effacer</a>
+			<% } %>
+		</div>
+	</form>
+	
+	<% if (results && results.length > 0) { %>
+		<div style="margin-bottom: 15px;">
+			<strong>Statistiques des recherches par utilisateur<% if (groupe_selectionne) { %> - Groupe : <%= groupe_selectionne %><% } %></strong>
+		</div>
+		
+		<table class="table">
+			<thead>
+				<tr>
+					<th>Utilisateur</th>
+					<th>Groupe</th>
+					<th>Nombre de recherches</th>
+				</tr>
+			</thead>
+			<tbody>
+				<% results.forEach(row => { %>
+					<tr>
+						<td><%= row.username %><% if (row.full_name) { %> (<%= row.full_name %>)<% } %></td>
+						<td><%= row.group_name %></td>
+						<td><%= row.nombre_recherches %></td>
+					</tr>
+				<% }) %>
+			</tbody>
+		</table>
+		
+		<!-- Total -->
+		<div style="margin-top: 15px; padding: 10px; background: #e9ecef; border-radius: 4px;">
+			<strong>Total des recherches<% if (groupe_selectionne) { %> pour le groupe <%= groupe_selectionne %><% } %> : 
+				<%= results.reduce((total, row) => total + row.nombre_recherches, 0) %> recherches
+			</strong>
+		</div>
+	<% } else { %>
+		<p class="muted">Aucune recherche trouvée<% if (groupe_selectionne) { %> pour le groupe <%= groupe_selectionne %><% } %>.</p>
+	<% } %>
+</section>

@@ -1,0 +1,54 @@
+<section>
+	<h2>Elimination</h2>
+	<% if (typeof listeOuverte !== 'undefined' && !listeOuverte) { %>
+		<div class="alert warning">Les validations sont suspendues. Vous ne pouvez plus marquer les dossiers à éliminer.</div>
+	<% } %>
+	<% if (!eliminations || !eliminations.length) { %>
+		<div class="alert">Aucune ligne d'élimination pour vos entités.</div>
+	<% } else { %>
+		<table class="table">
+			<thead>
+				<tr>
+					<th>#Dossier</th>
+					<th>UC</th>
+					<th>Entité</th>
+					<th>Classe</th>
+					<th>Objet</th>
+					<th>Date élimination</th>
+					<th>A éliminer</th>
+					<th></th>
+				</tr>
+			</thead>
+			<tbody>
+				<% eliminations.forEach(r => { %>
+					<tr>
+						<td><%= r.id_dossier %></td>
+						<td><%= r.numero_uc %></td>
+						<td><%= r.entite %></td>
+						<td><%= r.classe %></td>
+						<td><%= r.objet %></td>
+						<td><%= r.date_elimination_fmt || '' %></td>
+						<td><%= r.a_eliminer %></td>
+						<td>
+							<% if (listeOuverte) { %>
+								<% if (r.a_eliminer === 'OUI') { %>
+									<form method="post" action="/responsable/elimination/annuler">
+										<input type="hidden" name="id_elimination" value="<%= r.id_elimination %>" />
+										<button class="btn secondary" type="submit">Annuler</button>
+									</form>
+								<% } else { %>
+									<form method="post" action="/responsable/elimination/confirmer">
+										<input type="hidden" name="id_elimination" value="<%= r.id_elimination %>" />
+										<button class="btn" type="submit">Eliminer</button>
+									</form>
+								<% } %>
+							<% } %>
+						</td>
+					</tr>
+				<% }) %>
+			</tbody>
+		</table>
+	<% } %>
+</section>
+
+

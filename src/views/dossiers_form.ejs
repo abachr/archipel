@@ -1,0 +1,69 @@
+<section>
+    <h2><%= title || (dossier.id_dossier ? ('Modifier le dossier : ' + dossier.id_dossier) : 'Nouveau dossier') %></h2>
+	<% if (errors && errors.length) { %>
+		<div class="alert">
+			<ul>
+				<% errors.forEach(e => { %><li><%= e.msg %></li><% }) %>
+			</ul>
+		</div>
+	<% } %>
+    <form method="post" action="<%= dossier.id_dossier ? '/archiviste/dossiers/' + dossier.id_dossier + '/edit' : '/archiviste/dossiers/new' %>" style="background: #17A2B7; padding: 20px; border-radius: 8px; border: 2px solid #0d6efd;">
+        <% if (dossier && dossier.id_dossier) { %>
+            <input type="hidden" name="numero_uc" value="<%= dossier.numero_uc || '' %>" />
+        <% } %>
+		<div class="form-row" style="display:grid; grid-template-columns: repeat(3, minmax(180px, 1fr)); gap:12px; align-items:end;">
+			<div style="display:grid; gap:6px;">
+				<label for="id_entite">Entité</label>
+				<select id="id_entite" name="id_entite" required>
+					<option value="">-- sélectionner --</option>
+					<% (entites||[]).forEach(e => { %>
+						<option value="<%= e.id_entite %>" <%= String(dossier.id_entite||'')===String(e.id_entite)?'selected':'' %>><%= e.nom_court %></option>
+					<% }) %>
+				</select>
+			</div>
+			<div style="display:grid; gap:6px;">
+				<label for="id_classe">Classe de dossier</label>
+				<select id="id_classe" name="id_classe" required>
+					<option value="">-- sélectionner --</option>
+					<% (classes||[]).forEach(c => { %>
+						<option value="<%= c.id_classe %>" <%= String(dossier.id_classe||'')===String(c.id_classe)?'selected':'' %>><%= c.code_classe %> - <%= c.intitule %></option>
+					<% }) %>
+				</select>
+			</div>
+			<div style="display:grid; gap:6px;">
+				<label for="exemplaire">Exemplaire</label>
+				<select id="exemplaire" name="exemplaire" required>
+					<option value="P" <%= dossier.exemplaire==='P'?'selected':'' %>>P (principal)</option>
+					<option value="S" <%= dossier.exemplaire==='S'?'selected':'' %>>S (secondaire)</option>
+				</select>
+			</div>
+		</div>
+		<div class="form-row" style="display:grid; grid-template-columns: repeat(3, minmax(180px, 1fr)); gap:12px; align-items:end;">
+			<div style="display:grid; gap:6px;">
+				<label for="annee_debut">Année début</label>
+				<input id="annee_debut" name="annee_debut" type="number" required value="<%= dossier.annee_debut || '' %>" />
+			</div>
+			<div style="display:grid; gap:6px;">
+				<label for="annee_fin">Année fin</label>
+				<input id="annee_fin" name="annee_fin" type="number" required value="<%= dossier.annee_fin || '' %>" />
+			</div>
+			<div style="display:grid; gap:6px;">
+				<label for="date_communicabilite">Date de communicabilité</label>
+				<input id="date_communicabilite" name="date_communicabilite" type="date" value="<%= dossier.date_communicabilite ? String(dossier.date_communicabilite).slice(0,10) : '' %>" />
+			</div>
+		</div>
+		<div class="form-row" style="display:grid; grid-template-columns: 1fr; gap:12px; align-items:end;">
+			<div style="display:grid; gap:6px;">
+				<label for="objet">Objet</label>
+				<input id="objet" name="objet" maxlength="255" required value="<%= dossier.objet || '' %>" />
+			</div>
+		</div>
+		<div class="form-actions" style="margin-top:12px; margin-bottom:12px; display:flex; align-items:center; gap:8px; justify-content:flex-start;">
+			<button class="btn small" type="submit"><%= dossier.id_dossier ? 'Enregistrer' : 'Créer' %></button>
+			<a class="btn small secondary" href="/archiviste/dossiers">Retour</a>
+		</div>
+	</form>
+</section>
+
+
+

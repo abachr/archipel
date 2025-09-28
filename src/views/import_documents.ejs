@@ -1,0 +1,22 @@
+<section>
+	<h2>Importation d’un lot de documents de dossiers</h2>
+
+	<div style="height:8px;"></div>
+
+	<p>Le fichier d’importation est au format CSV et doit contenir les entêtes suivants : id_document, id_dossier, intitule_document, fichier_associe.</p>
+
+	<div style="height:16px;"></div>
+
+	<form method="post" action="/archiviste/import/documents" enctype="multipart/form-data" style="display:grid;gap:10px;max-width:640px;">
+		<div class="form-row">
+			<label for="fichier">Fichier import</label>
+			<input id="fichier" type="file" name="fichier" accept=".csv,text/csv" required />
+		</div>
+		<div class="form-actions" style="display:flex;gap:8px;align-items:center;">
+			<label for="fichier" class="btn secondary" style="cursor:pointer;">Parcourir</label>
+			<button class="btn" type="submit">Importer</button>
+		</div>
+	</form>
+</section>
+
+

@@ -1,0 +1,136 @@
+<section>
+	<h2>
+		<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-right: 8px; vertical-align: middle;">
+			<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
+			<path d="M3 3v5h5"/>
+			<path d="M12 7v5l4 2"/>
+		</svg>
+		Prélèvements
+	</h2>
+	
+	<% if (success === 'prelevement_supprime') { %>
+		<div class="alert alert-success" style="background: #d4edda; color: #155724; padding: 12px; border-radius: 4px; margin-bottom: 16px; border: 1px solid #c3e6cb;">
+			✅ Prélèvement supprimé avec succès
+		</div>
+	<% } %>
+	
+	<% if (success === 'prelevement_reintegre') { %>
+		<div class="alert alert-success" style="background: #d4edda; color: #155724; padding: 12px; border-radius: 4px; margin-bottom: 16px; border: 1px solid #c3e6cb;">
+			✅ Prélèvement réintégré avec succès
+		</div>
+	<% } %>
+	
+	<% if (error === 'prelevement_non_trouve') { %>
+		<div class="alert alert-error" style="background: #f8d7da; color: #721c24; padding: 12px; border-radius: 4px; margin-bottom: 16px; border: 1px solid #f5c6cb;">
+			❌ Prélèvement non trouvé
+		</div>
+	<% } %>
+	
+	<% if (!prelevements || !prelevements.length) { %>
+		<p class="muted">Aucun prélèvement en cours.</p>
+	<% } else { %>
+		<table class="table">
+			<thead>
+				<tr>
+					<th>#Dossier</th>
+					<th>UC</th>
+					<th>Objet</th>
+					<th>Entité</th>
+					<th>Demandeur</th>
+					<th>Archiviste</th>
+					<th>Date prélèvement</th>
+					<th>Durée (jours)</th>
+					<th>Retour prévu</th>
+					<th>Statut</th>
+					<th>Actions</th>
+				</tr>
+			</thead>
+			<tbody>
+				<% prelevements.forEach(p => { %>
+					<tr class="<%= p.is_retard ? 'retard' : '' %>">
+						<td><a href="/archiviste/prelevements/<%= p.id_prelevement %>">#<%= p.id_dossier %></a></td>
+						<td><%= p.numero_uc %></td>
+						<td><%= p.objet %></td>
+						<td><%= p.entite %></td>
+						<td><%= p.demandeur %></td>
+						<td><%= p.archiviste %></td>
+						<td><%= (function(v){ try { if(!v) return ''; if (typeof v === 'string') { return v.replace('T',' ').slice(0,16); } return new Date(v).toLocaleString('fr-FR'); } catch(e) { return String(v).slice(0,16); } })(p.date_prelevement) %></td>
+						<td><%= p.duree_prelevement || '-' %></td>
+						<td><%= p.date_retour || '-' %></td>
+						<td><%= p.statut %></td>
+						<td>
+							<button class="btn-icon delete-btn" data-id="<%= p.id_prelevement %>" title="Supprimer">
+								<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+									<polyline points="3,6 5,6 21,6"/>
+									<path d="m19,6v14a2,2 0 0,1 -2,2H7a2,2 0 0,1 -2,-2V6m3,0V4a2,2 0 0,1 2,-2h4a2,2 0 0,1 2,2v2"/>
+									<line x1="10" y1="11" x2="10" y2="17"/>
+									<line x1="14" y1="11" x2="14" y2="17"/>
+								</svg>
+							</button>
+							<button class="btn-icon reintegrer-btn" data-id="<%= p.id_prelevement %>" title="Réintégrer">
+								<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+									<path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/>
+									<path d="M21 3v5h-5"/>
+									<path d="M21 13v5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h5"/>
+								</svg>
+							</button>
+						</td>
+					</tr>
+				<% }) %>
+			</tbody>
+		</table>
+	<% } %>
+</section>
+
+<style>
+.retard {
+	background-color: #ffebee !important;
+	color: #c62828 !important;
+	font-weight: bold !important;
+}
+
+.btn-icon {
+	background: #3498DB;
+	color: white;
+	border: none;
+	border-radius: 4px;
+	padding: 8px;
+	cursor: pointer;
+	font-size: 16px;
+	transition: background-color 0.2s;
+	margin-right: 4px;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+}
+
+.btn-icon:hover {
+	background: #2980B9;
+}
+
+.delete-btn {
+	background: #e74c3c;
+}
+
+.delete-btn:hover {
+	background: #c0392b;
+}
+
+.reintegrer-btn {
+	background: #27ae60;
+}
+
+.reintegrer-btn:hover {
+	background: #229954;
+}
+</style>
+
+<script src="/js/prelevements.js"></script>
+
+
+
+
+
+
+
+

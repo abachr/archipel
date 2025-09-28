@@ -1,0 +1,141 @@
+<section>
+	<div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 24px;">
+		<h1 style="display: flex; align-items: center; gap: 12px; margin: 0;">
+			<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="flex-shrink: 0;">
+				<path d="M3 3v18h18"/>
+				<path d="M18.7 8l-5.1 5.2-2.8-2.7L7 14.3"/>
+			</svg>
+			Diagramme : recherches 12 derniers mois
+		</h1>
+		<a href="/archiviste/rapports" class="btn-retour">
+			<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+				<path d="M19 12H5"/>
+				<path d="M12 19l-7-7 7-7"/>
+			</svg>
+			Retour
+		</a>
+	</div>
+	
+	<div style="margin-top: 24px;">
+		<div class="card chart-card">
+			<div class="card-title" style="color: #0000FF;">Nombre de recherches 12 derniers mois</div>
+			<div class="chart-container">
+				<% 
+				// Générer les 12 derniers mois
+				const mois = [];
+				const aujourdhui = new Date();
+				for (let i = 11; i >= 0; i--) {
+					const date = new Date(aujourdhui.getFullYear(), aujourdhui.getMonth() - i, 1);
+					const moisStr = date.getFullYear() + '-' + String(date.getMonth() + 1).padStart(2, '0');
+					mois.push(moisStr);
+				}
+				
+				// Créer un objet pour faciliter la recherche
+				const recherchesParMois = {};
+				stats.recherches_12_mois.forEach(r => {
+					recherchesParMois[r.mois] = parseInt(r.nb_recherches) || 0;
+				});
+				
+				// Trouver la valeur maximale pour l'échelle
+				const valeursRecherches = stats.recherches_12_mois.map(r => parseInt(r.nb_recherches) || 0);
+				const maxRecherches = valeursRecherches.length > 0 ? Math.max(...valeursRecherches) : 1;
+				%>
+				
+				<div class="bar-chart">
+					<% mois.forEach(function(moisStr) { 
+						const nbRecherches = parseInt(recherchesParMois[moisStr]) || 0;
+						const pourcentage = maxRecherches > 0 ? (nbRecherches / maxRecherches) * 100 : 0;
+						const moisAffiche = moisStr.substring(5) + '/' + moisStr.substring(0, 4);
+					%>
+						<div class="bar-item">
+							<div class="bar-label"><%= moisAffiche %></div>
+							<div class="bar-container">
+								<div class="bar-fill" style="width: <%= Math.max(pourcentage, 2) %>%"></div>
+								<span class="bar-value"><%= nbRecherches %></span>
+							</div>
+						</div>
+					<% }) %>
+				</div>
+			</div>
+		</div>
+	</div>
+</section>
+
+<style>
+.card {
+	background: #2C3E50;
+	border-radius: 8px;
+	padding: 16px;
+	box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+	border: 1px solid #34495E;
+	max-width: 600px;
+	margin: 0 auto;
+}
+
+.card-title {
+	font-size: 1rem;
+	font-weight: 600;
+	color: #ECF0F1;
+	margin-bottom: 8px;
+}
+
+.chart-card {
+	background: #ffffff !important;
+}
+
+.chart-container {
+	margin-top: 12px;
+}
+
+.bar-chart {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+	padding: 12px 0;
+}
+
+.bar-item {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	padding: 4px 0;
+}
+
+.bar-label {
+	font-size: 0.75rem;
+	color: #2C3E50;
+	font-weight: 500;
+	min-width: 50px;
+	text-align: right;
+}
+
+.bar-container {
+	flex: 1;
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	position: relative;
+}
+
+.bar-fill {
+	height: 16px;
+	background: linear-gradient(90deg, #2563EB, #3B82F6);
+	border-radius: 8px;
+	transition: all 0.3s ease;
+	position: relative;
+	min-width: 4px;
+}
+
+.bar-fill:hover {
+	background: linear-gradient(90deg, #1D4ED8, #2563EB);
+	transform: scaleY(1.1);
+}
+
+.bar-value {
+	font-size: 0.75rem;
+	color: #2C3E50;
+	font-weight: 600;
+	min-width: 25px;
+	text-align: left;
+}
+</style>

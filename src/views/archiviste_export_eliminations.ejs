@@ -1,0 +1,40 @@
+<section>
+	<h2>Export - Liste des éliminations en cours</h2>
+	<% if (exported) { %>
+		<div class="alert">Le fichier <b><%= fileName %></b> a été enregistré dans le dossier C:\archipel\exports
+			<div class="form-actions" style="margin-top:8px;">
+				<form method="get" action="/archiviste/export/eliminations" style="display:inline-block;">
+					<button class="btn secondary" type="submit" style="background:#FFFFFF; color:#0F172A; border:2px solid #0d6efd;">Continuer</button>
+				</form>
+			</div>
+		</div>
+	<% } %>
+	<% if (typeof count === 'number' && count === 0) { %>
+		<div class="alert">Il n’y a aucune liste d’éliminations en cours de traitement !</div>
+	<% } else { %>
+		<form method="post" action="/archiviste/export/eliminations/export" style="margin-top:12px; background:#17A2B7; padding:12px; border-radius:8px; border:2px solid #0d6efd; display:inline-block;">
+			<button class="btn" type="submit" style="background:#FFFFFF; color:#0F172A; border:2px solid #0d6efd;">Créer fichier export</button>
+		</form>
+
+	<% } %>
+</section>
+
+<script>
+(function(){
+	var buttons = document.querySelectorAll('.dismiss-success');
+	Array.prototype.forEach.call(buttons, function(btn){
+		btn.addEventListener('click', function(){
+			var alertBox = btn.closest('.alert');
+			if (alertBox) { alertBox.remove(); }
+			var section = btn.closest('section');
+			if (section) {
+				var forms = section.querySelectorAll('form');
+				Array.prototype.forEach.call(forms, function(f){ if (typeof f.reset === 'function') { try { f.reset(); } catch(_) {} } });
+			}
+		});
+	});
+})();
+</script>
+
+
+

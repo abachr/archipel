@@ -1,0 +1,37 @@
+<section>
+	<h1>
+		<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-right: 8px; vertical-align: middle;">
+			<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+			<polyline points="7,10 12,15 17,10"/>
+			<line x1="12" y1="15" x2="12" y2="3"/>
+		</svg>
+		Import
+	</h1>
+	<div style="margin-top: 20px;">
+		<div style="margin-bottom: 20px; padding: 15px 0; border-bottom: 1px solid #e5e7eb;">
+			<a href="/archiviste/import/positions" style="text-decoration: none; color: #0F172A; display: block;">
+				<h3 style="margin: 0 0 8px 0; color: #0F172A; font-size: 18px; font-weight: 600;">Salles d'archives</h3>
+				<p style="margin: 0; color: #6b7280; font-size: 14px; line-height: 1.4;">Importation de positions d'un lot d'unités de conditionnement</p>
+			</a>
+		</div>
+		<% if (hasAdmin) { %>
+			<div style="margin-bottom: 20px; padding: 15px 0; border-bottom: 1px solid #e5e7eb;">
+				<a href="/admin/import/classes" style="text-decoration: none; color: #0F172A; display: block;">
+					<h3 style="margin: 0 0 8px 0; color: #0F172A; font-size: 18px; font-weight: 600;">Classes de dossiers</h3>
+					<p style="margin: 0; color: #6b7280; font-size: 14px; line-height: 1.4;">Importation des classes de dossiers</p>
+				</a>
+			</div>
+			<div style="margin-bottom: 20px; padding: 15px 0; border-bottom: 1px solid #e5e7eb;">
+				<a href="/pieces/import" style="text-decoration: none; color: #0F172A; display: block;">
+					<h3 style="margin: 0 0 8px 0; color: #0F172A; font-size: 18px; font-weight: 600;">Pièces de dossiers</h3>
+					<p style="margin: 0; color: #6b7280; font-size: 14px; line-height: 1.4;">Importation des pièces de dossiers</p>
+				</a>
+			</div>
+		<% } %>
+	</div>
+	<p class="muted" style="margin-top:16px;">Sélectionnez un type pour lancer l'import au format attendu.</p>
+</section>
+
+
+
+

@@ -1,0 +1,36 @@
+<section class="dashboard">
+	<h1>Tableau de bord</h1>
+	<div class="cards">
+		<div class="card">
+			<div class="card-title">Entités</div>
+			<% const entitesPct = (stats.entites_total? Math.round(((stats.entites_total - stats.entites_orphelines)/stats.entites_total)*100):0) %>
+			<div class="bar" style="--c:#10B981; --p:<%= entitesPct %>"><div class="bar-inner"></div></div>
+			<div class="metric"><strong><%= stats.entites_total - stats.entites_orphelines %></strong> / <%= stats.entites_total %> (orphelines: <%= stats.entites_orphelines %>)</div>
+		</div>
+		<div class="card">
+			<div class="card-title">Utilisateurs</div>
+			<% const usersPct = (stats.users_total? Math.round((stats.users_actifs/stats.users_total)*100):0) %>
+			<div class="bar" style="--c:#2563EB; --p:<%= usersPct %>"><div class="bar-inner"></div></div>
+			<div class="metric"><strong><%= stats.users_actifs %></strong> / <%= stats.users_total %> actifs</div>
+		</div>
+		<div class="card">
+			<div class="card-title">Classes</div>
+			<% const classesPct = (stats.classes_total? Math.round(((stats.classes_total - stats.classes_orphelines)/stats.classes_total)*100):0) %>
+			<div class="bar" style="--c:#F59E0B; --p:<%= classesPct %>"><div class="bar-inner"></div></div>
+			<div class="metric"><strong><%= stats.classes_total - stats.classes_orphelines %></strong> / <%= stats.classes_total %> (orphelines: <%= stats.classes_orphelines %>)</div>
+		</div>
+		<div class="card">
+			<div class="card-title">Dépôts</div>
+			<% const depotsPct = (stats.depots_total? Math.round(((stats.depots_total - stats.depots_orphelins)/stats.depots_total)*100):0) %>
+			<div class="bar" style="--c:#8B5CF6; --p:<%= depotsPct %>"><div class="bar-inner"></div></div>
+			<div class="metric"><strong><%= stats.depots_total - stats.depots_orphelins %></strong> / <%= stats.depots_total %> (orphelins: <%= stats.depots_orphelins %>)</div>
+		</div>
+		<div class="card">
+			<div class="card-title">Salles</div>
+			<div class="bar" style="--c:#111827; --p:100"><div class="bar-inner"></div></div>
+			<div class="metric"><strong><%= stats.salles_total %></strong> total</div>
+		</div>
+	</div>
+</section>
+
+

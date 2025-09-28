@@ -1,0 +1,49 @@
+<section>
+	<h2 style="display: flex; align-items: center; gap: 12px;">
+		<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="flex-shrink: 0;">
+			<rect x="3" y="3" width="7" height="7"/>
+			<rect x="14" y="3" width="7" height="7"/>
+			<rect x="14" y="14" width="7" height="7"/>
+			<rect x="3" y="14" width="7" height="7"/>
+			<line x1="10" y1="10" x2="14" y2="10"/>
+			<line x1="10" y1="14" x2="14" y2="14"/>
+			<line x1="10.5" y1="10" x2="10.5" y2="14"/>
+			<line x1="13.5" y1="10" x2="13.5" y2="14"/>
+		</svg>
+		Mes entités
+	</h2>
+	<% if (!entites || !entites.length) { %>
+		<div class="alert" style="background: #f8f9fa; border: 1px solid #dee2e6; color: #6c757d; padding: 20px; border-radius: 8px; text-align: center;">
+			<svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" style="margin-bottom: 12px; opacity: 0.5;">
+				<rect x="3" y="3" width="7" height="7"/>
+				<rect x="14" y="3" width="7" height="7"/>
+				<rect x="14" y="14" width="7" height="7"/>
+				<rect x="3" y="14" width="7" height="7"/>
+				<line x1="10" y1="10" x2="14" y2="10"/>
+				<line x1="10" y1="14" x2="14" y2="14"/>
+				<line x1="10.5" y1="10" x2="10.5" y2="14"/>
+				<line x1="13.5" y1="10" x2="13.5" y2="14"/>
+			</svg>
+			<p style="margin: 0; font-size: 16px;">Aucune entité assignée</p>
+		</div>
+	<% } else { %>
+		<div style="display: grid; gap: 16px; margin-top: 20px;">
+			<% entites.forEach(e => { %>
+				<div style="background: white; border: 1px solid #e9ecef; border-radius: 8px; padding: 20px; box-shadow: 0 2px 4px rgba(0,0,0,0.1);">
+					<div style="display: flex; align-items: center; gap: 12px; margin-bottom: 12px;">
+						<div style="background: #2C3E50; color: white; width: 40px; height: 40px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 16px;">
+							<%= e.nom_court.charAt(0).toUpperCase() %>
+						</div>
+						<div>
+							<h3 style="margin: 0; color: #2C3E50; font-size: 18px;"><%= e.nom_court %></h3>
+							<p style="margin: 4px 0 0 0; color: #6c757d; font-size: 14px;"><%= e.nom_long %></p>
+						</div>
+					</div>
+					<% if (e.description) { %>
+						<p style="margin: 0; color: #495057; line-height: 1.5;"><%= e.description %></p>
+					<% } %>
+				</div>
+			<% }) %>
+		</div>
+	<% } %>
+</section>

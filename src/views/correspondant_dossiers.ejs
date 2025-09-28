@@ -1,0 +1,41 @@
+<section>
+	<h2>Dossiers</h2>
+	<% if (!dossiers || !dossiers.length) { %>
+		<p class="muted">Aucun dossier trouvé.</p>
+	<% } else { %>
+		<p style="margin: 8px 0; color: #6B7280; font-size: 14px;"><%= dossiers.length %> résultat(s) trouvé(s) (Cliquer sur le numéro de dossier pour voir les détails)</p>
+		<table class="table">
+			<thead>
+				<tr>
+					<th>#Dossier</th>
+					<th>UC</th>
+					<th>Objet</th>
+					<th>Entité</th>
+					<th>Classe</th>
+					<th>Statut</th>
+					<th>Actions</th>
+				</tr>
+			</thead>
+			<tbody>
+				<% dossiers.forEach(d => { %>
+					<tr>
+						<td><a href="/correspondant/dossiers/<%= d.id_dossier %>">#<%= d.id_dossier %></a></td>
+						<td><%= d.numero_uc %></td>
+						<td><%= d.objet %></td>
+						<td><%= d.entite %></td>
+						<td><%= d.classe %></td>
+						<td>
+							<span class="badge <%= d.statut === 'POS' ? 'bg-green' : d.statut === 'PRE' ? 'bg-yellow' : 'bg-gray' %>">
+								<%= d.statut %>
+							</span>
+						</td>
+						<td>
+							<a href="/correspondant/dossiers/<%= d.id_dossier %>" class="btn btn-sm">Voir</a>
+						</td>
+					</tr>
+				<% }) %>
+			</tbody>
+		</table>
+	<% } %>
+</section>
+

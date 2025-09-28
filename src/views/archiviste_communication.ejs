@@ -1,0 +1,237 @@
+<section>
+	<h2>
+		<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-right: 8px; vertical-align: middle;">
+			<path d="M8 2v3"/>
+			<path d="M16 2v3"/>
+			<rect width="18" height="18" x="3" y="4" rx="2"/>
+			<path d="M3 10h18"/>
+			<path d="M8 14h.01"/>
+			<path d="M12 14h.01"/>
+			<path d="M16 14h.01"/>
+			<path d="M8 18h.01"/>
+			<path d="M12 18h.01"/>
+			<path d="M16 18h.01"/>
+		</svg>
+		Réservations
+	</h2>
+	
+	<% if (success === 'prelevement_effectue') { %>
+		<div class="alert alert-success" style="background: #d4edda; color: #155724; padding: 12px; border-radius: 4px; margin-bottom: 16px; border: 1px solid #c3e6cb;">
+			✅ Prélèvement effectué avec succès
+		</div>
+	<% } %>
+	
+	<% if (error === 'donnees_invalides') { %>
+		<div class="alert alert-error" style="background: #f8d7da; color: #721c24; padding: 12px; border-radius: 4px; margin-bottom: 16px; border: 1px solid #f5c6cb;">
+			❌ Données invalides pour le prélèvement
+		</div>
+	<% } %>
+	
+	<% if (error === 'reservation_non_validee') { %>
+		<div class="alert alert-error" style="background: #f8d7da; color: #721c24; padding: 12px; border-radius: 4px; margin-bottom: 16px; border: 1px solid #f5c6cb;">
+			❌ Cette réservation ne peut pas être prélevée (statut invalide)
+		</div>
+	<% } %>
+	
+	<% if (!reservations || !reservations.length) { %>
+		<p class="muted">Aucune réservation.</p>
+	<% } else { %>
+		<div style="overflow-x: auto; width: 100%;">
+		<table class="table" style="min-width: 100%; table-layout: auto;">
+			<thead>
+				<tr>
+					<th>Date</th>
+					<th>#Dossier</th>
+					<th>UC</th>
+					<th>Objet</th>
+					<th>Entité</th>
+					<th>Demandeur</th>
+					<th>Statut</th>
+					<th>Commentaire</th>
+					<th>Actions</th>
+				</tr>
+			</thead>
+			<tbody>
+				<% (reservations||[]).forEach(r => { %>
+					<tr>
+						<td><%= (function(v){ try { if(!v) return ''; if (typeof v === 'string') { return v.replace('T',' ').slice(0,16); } return new Date(v).toLocaleString('fr-FR'); } catch(e) { return String(v).slice(0,16); } })(r.date_reservation) %></td>
+						<td>
+							<% if (String(r.statut||'') === 'en_cours') { %>
+								<a href="/archiviste/dossiers/<%= r.id_dossier %>?id_reservation=<%= r.id_reservation %>">#<%= r.id_dossier %></a>
+							<% } else { %>
+								#<%= r.id_dossier %>
+							<% } %>
+						</td>
+						<td><%= r.numero_uc %></td>
+						<td><%= r.objet %></td>
+						<td><%= r.entite %></td>
+						<td><%= r.demandeur %></td>
+						<td><%= r.statut %></td>
+						<td><%= r.commentaire || '' %></td>
+						<td>
+							<button class="btn-icon prelevement-btn" data-reservation="<%= r.id_reservation %>" data-dossier="<%= r.id_dossier %>" data-user="<%= r.id_user %>" title="Prélever">
+								<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+									<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
+									<path d="M3 3v5h5"/>
+									<path d="M12 7v5l4 2"/>
+								</svg>
+							</button>
+						</td>
+					</tr>
+				<% }) %>
+			</tbody>
+		</table>
+		</div>
+	<% } %>
+</section>
+
+<!-- Modal de prélèvement -->
+<div id="prelevementModal" class="modal" style="display: none;">
+	<div class="modal-content">
+		<div class="modal-header">
+			<h3>Prélever un dossier</h3>
+			<button class="modal-close" id="closePrelevementModal">&times;</button>
+		</div>
+		<div class="modal-body">
+			<form id="prelevementForm">
+				<input type="hidden" id="prelevementIdReservation" name="id_reservation">
+				<input type="hidden" id="prelevementIdDossier" name="id_dossier">
+				<input type="hidden" id="prelevementIdUser" name="id_user">
+				
+				<div class="form-row">
+					<label for="dureePrelevement">Durée de prélèvement (en jours) *</label>
+					<input type="number" id="dureePrelevement" name="duree" min="1" required>
+				</div>
+			</form>
+		</div>
+		<div class="modal-footer">
+			<button type="button" class="btn secondary" id="cancelPrelevement">Annuler</button>
+			<button type="button" class="btn" id="confirmPrelevement">Confirmer</button>
+		</div>
+	</div>
+</div>
+
+<style>
+.modal {
+	position: fixed;
+	top: 0;
+	left: 0;
+	width: 100%;
+	height: 100%;
+	background-color: rgba(0, 0, 0, 0.5);
+	z-index: 1000;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+}
+
+.modal-content {
+	background: white;
+	border-radius: 8px;
+	box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+	max-width: 500px;
+	width: 90%;
+	max-height: 90vh;
+	overflow-y: auto;
+}
+
+.modal-header {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	padding: 20px;
+	border-bottom: 1px solid #e0e0e0;
+}
+
+.modal-header h3 {
+	margin: 0;
+	color: #2C3E50;
+}
+
+.modal-close {
+	background: none;
+	border: none;
+	font-size: 24px;
+	cursor: pointer;
+	color: #666;
+	padding: 0;
+	width: 30px;
+	height: 30px;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+}
+
+.modal-close:hover {
+	color: #000;
+}
+
+.modal-body {
+	padding: 20px;
+}
+
+.modal-footer {
+	display: flex;
+	justify-content: flex-end;
+	gap: 12px;
+	padding: 20px;
+	border-top: 1px solid #e0e0e0;
+}
+
+.btn-icon {
+	background: #3498DB;
+	color: white;
+	border: none;
+	border-radius: 4px;
+	padding: 8px;
+	cursor: pointer;
+	font-size: 16px;
+	transition: background-color 0.2s;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+}
+
+.btn-icon:hover {
+	background: #2980B9;
+}
+
+/* Empêcher le chevauchement avec le menu latéral sur petits écrans */
+@media (max-width: 1024px) {
+	.table { width: 100%; }
+}
+
+.form-row {
+	margin-bottom: 16px;
+}
+
+.form-row label {
+	display: block;
+	margin-bottom: 6px;
+	font-weight: 600;
+	color: #2C3E50;
+}
+
+.form-row input,
+.form-row textarea {
+	width: 100%;
+	padding: 8px 12px;
+	border: 1px solid #ddd;
+	border-radius: 4px;
+	font-size: 14px;
+}
+
+.form-row input:focus,
+.form-row textarea:focus {
+	outline: none;
+	border-color: #3498DB;
+	box-shadow: 0 0 0 2px rgba(52, 152, 219, 0.2);
+}
+</style>
+
+<script src="/js/prelevement.js"></script>
+
+
+
+
+

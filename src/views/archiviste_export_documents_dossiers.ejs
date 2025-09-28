@@ -1,0 +1,66 @@
+<section>
+	<h2>Export - Documents de dossiers</h2>
+	<div style="height:12px;"></div>
+	<p>Entrer un intervalle ou une liste d'identifiants (mais pas les deux)</p>
+	<% if (exported) { %>
+		<div class="alert">Le fichier <b><%= fileName %></b> a été enregistré dans le dossier C:\archipel\exports
+			<div class="form-actions" style="margin-top:8px;">
+				<form method="get" action="/archiviste/export/documents-dossiers" style="display:inline-block;">
+					<button class="btn secondary" type="submit" style="background:#FFFFFF; color:#0F172A; border:2px solid #0d6efd;">Continuer</button>
+				</form>
+			</div>
+		</div>
+	<% } %>
+	<div style="height:12px;"></div>
+	<form method="post" action="/archiviste/export/documents-dossiers/count" style="display:grid;gap:12px;max-width:640px;background:#17A2B7; padding:16px; border-radius:8px; border:2px solid #0d6efd;">
+		<div style="display:grid;grid-template-columns:repeat(2,1fr);gap:12px;">
+			<div>
+				<label>Intervalle d’identifiants de dossiers</label>
+				<div style="display:flex;gap:8px;align-items:center;">
+					<input name="id_start" placeholder="de" value="<%= (q.id_start||'') %>" />
+					<input name="id_end" placeholder="à" value="<%= (q.id_end||'') %>" />
+				</div>
+			</div>
+			<div>
+				<label>Liste d'id dossiers croissants</label>
+				<input name="id_list" placeholder="1,2,3" value="<%= (q.id_list||'') %>" />
+			</div>
+		</div>
+		<div class="form-actions" style="display:flex;gap:8px;align-items:center;">
+			<button class="btn" type="submit" style="background:#FFFFFF; color:#0F172A; border:2px solid #0d6efd;">Préparer export</button>
+		</div>
+	</form>
+	<% if (typeof count === 'number') { %>
+		<% if (count === 0) { %>
+			<div class="alert">Aucun dossier trouvé</div>
+		<% } else { %>
+			<form method="post" action="/archiviste/export/documents-dossiers/export" style="margin-top:12px; background:#17A2B7; padding:12px; border-radius:8px; border:2px solid #0d6efd; display:inline-block;">
+				<input type="hidden" name="id_start" value="<%= (q.id_start||'') %>" />
+				<input type="hidden" name="id_end" value="<%= (q.id_end||'') %>" />
+				<input type="hidden" name="id_list" value="<%= (q.id_list||'') %>" />
+				<button class="btn" type="submit" style="background:#FFFFFF; color:#0F172A; border:2px solid #0d6efd;">Créer fichier export</button>
+			</form>
+
+		<% } %>
+	<% } %>
+</section>
+
+<script>
+(function(){
+	var buttons = document.querySelectorAll('.dismiss-success');
+	Array.prototype.forEach.call(buttons, function(btn){
+		btn.addEventListener('click', function(){
+			var alertBox = btn.closest('.alert');
+			if (alertBox) { alertBox.remove(); }
+			var section = btn.closest('section');
+			if (section) {
+				var forms = section.querySelectorAll('form');
+				Array.prototype.forEach.call(forms, function(f){ if (typeof f.reset === 'function') { try { f.reset(); } catch(_) {} } });
+			}
+		});
+	});
+})();
+</script>
+
+
+

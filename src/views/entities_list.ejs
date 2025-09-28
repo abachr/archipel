@@ -1,0 +1,118 @@
+<section>
+	<div class="page-header">
+		<h1>Entités</h1>
+		<a class="btn" href="/entities/new">Nouvelle entité</a>
+	</div>
+
+	<form method="get" action="/entities" class="form" style="margin: 12px 0; display:flex; gap:8px; align-items:center; background:#17A2B7; padding:12px; border-radius:8px; border:2px solid #0d6efd;">
+		<label for="nom_court" class="sr-only">Filtrer par nom court</label>
+		<select id="nom_court" name="nom_court">
+			<option value="">-- Tous les noms courts --</option>
+			<% (nomCourtOptions || []).forEach(function(nc){ %>
+				<option value="<%= nc %>" <%= (filters && filters.nom_court === nc) ? 'selected' : '' %>><%= nc %></option>
+			<% }) %>
+		</select>
+
+		<label for="nom_long" class="sr-only">Nom long contient</label>
+		<input id="nom_long" name="nom_long" type="text" value="<%= (filters && filters.nom_long) ? filters.nom_long : '' %>" placeholder="Nom long contient..." />
+
+		<button type="submit" class="btn" style="background:#FFFFFF; color:#0F172A; border:2px solid #0d6efd;">Rechercher</button>
+		<% if (filters && (filters.nom_court || filters.nom_long)) { %>
+			<a class="link" href="/entities">Réinitialiser</a>
+		<% } %>
+		<button type="submit" class="btn" formaction="/entities/export" style="background:#FFFFFF; color:#0F172A; border:2px solid #0d6efd; margin-left:auto;">Exporter résultats</button>
+	</form>
+	<% if (typeof dbDown !== 'undefined' && dbDown) { %>
+		<div class="alert">Base de données indisponible. Vérifiez la configuration et relancez.</div>
+	<% } %>
+	<table class="table">
+		<thead>
+			<tr>
+				<th>ID</th>
+				<th>Nom court</th>
+				<th>Nom long</th>
+				<th>Description</th>
+				<th></th>
+			</tr>
+		</thead>
+		<tbody>
+			<% if (entities.length === 0) { %>
+				<tr><td colspan="5" class="muted">Aucune entité</td></tr>
+			<% } %>
+			<% entities.forEach(e => { %>
+				<tr>
+					<td><%= e.id_entite %></td>
+					<td><%= e.nom_court %></td>
+					<td><%= e.nom_long %></td>
+					<td><%= e.description || '' %></td>
+					<td class="actions">
+						<a class="icon-btn" href="/entities/<%= e.id_entite %>/edit" title="Modifier">
+							<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+						</a>
+						<form method="post" action="/entities/<%= e.id_entite %>/delete" class="delete-entity-form" data-nom="<%= e.nom_court %>">
+							<button class="icon-btn danger" type="submit" title="Supprimer" aria-label="Supprimer">
+								<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+							</button>
+						</form>
+					</td>
+				</tr>
+			<% }) %>
+		</tbody>
+	</table>
+</section>
+
+<div id="confirmDeleteEntityModal" class="modal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.5); z-index:1000; align-items:center; justify-content:center;">
+  <div class="modal-content" style="background:#fff; border-radius:8px; width:90%; max-width:420px; box-shadow:0 4px 20px rgba(0,0,0,0.3); overflow:hidden;">
+    <div class="modal-header" style="display:flex; align-items:center; justify-content:space-between; padding:16px; border-bottom:1px solid #e5e7eb;">
+      <h3 style="margin:0; font-size:16px; color:#111827;">Confirmer la suppression</h3>
+      <button id="closeDeleteEntityModal" class="modal-close" aria-label="Fermer" style="background:none; border:none; font-size:20px; cursor:pointer; color:#6b7280;">&times;</button>
+    </div>
+    <div class="modal-body" style="padding:16px;">
+      <p id="deleteEntityMessage" style="margin:0; color:#374151;">Voulez-vous supprimer cette entité ?</p>
+    </div>
+    <div class="modal-footer" style="display:flex; justify-content:flex-end; gap:8px; padding:16px; border-top:1px solid #e5e7eb;">
+      <button id="cancelDeleteEntity" class="btn secondary">Annuler</button>
+      <button id="confirmDeleteEntity" class="btn danger">Supprimer</button>
+    </div>
+  </div>
+  <style>
+    .btn.danger { background:#dc2626; color:#fff; }
+    .btn.danger:hover { background:#b91c1c; }
+  </style>
+</div>
+
+<script nonce="<%= nonce %>">
+(function(){
+  var modal = document.getElementById('confirmDeleteEntityModal');
+  var closeBtn = document.getElementById('closeDeleteEntityModal');
+  var cancelBtn = document.getElementById('cancelDeleteEntity');
+  var confirmBtn = document.getElementById('confirmDeleteEntity');
+  var msg = document.getElementById('deleteEntityMessage');
+  var pendingForm = null;
+
+  function openModal(text, form){
+    msg.textContent = text;
+    pendingForm = form;
+    modal.style.display = 'flex';
+  }
+  function closeModal(){
+    modal.style.display = 'none';
+    pendingForm = null;
+  }
+
+  document.querySelectorAll('.delete-entity-form').forEach(function(f){
+    f.addEventListener('submit', function(e){
+      e.preventDefault();
+      var nom = f.getAttribute('data-nom') || '';
+      openModal("Voulez-vous supprimer l'entité \"" + nom + "\" ?", f);
+    });
+  });
+
+  if (closeBtn) closeBtn.addEventListener('click', closeModal);
+  if (cancelBtn) cancelBtn.addEventListener('click', closeModal);
+  modal.addEventListener('click', function(e){ if(e.target === modal) closeModal(); });
+  if (confirmBtn) confirmBtn.addEventListener('click', function(){ if (pendingForm) { pendingForm.submit(); closeModal(); } });
+})();
+</script>
+
+

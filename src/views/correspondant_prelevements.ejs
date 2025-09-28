@@ -1,0 +1,27 @@
+<section>
+	<h2>Mes prélèvements</h2>
+	<% if (!prelevements || !prelevements.length) { %>
+		<p class="muted">Aucun prélèvement en cours.</p>
+	<% } else { %>
+		<table class="table">
+			<thead>
+				<tr>
+					<th>#Dossier</th>
+					<th>Date prélèvement</th>
+					<th>Statut</th>
+				</tr>
+			</thead>
+			<tbody>
+				<% prelevements.forEach(p => { %>
+					<tr>
+						<td>#<%= p.id_dossier %></td>
+						<td><%= (function(v){ try { if(!v) return ''; if (typeof v === 'string') { return v.replace('T',' ').slice(0,16); } return new Date(v).toLocaleString('fr-FR'); } catch(e) { return String(v).slice(0,16); } })(p.date_prelevement) %></td>
+						<td><%= p.statut %></td>
+					</tr>
+				<% }) %>
+			</tbody>
+		</table>
+	<% } %>
+</section>
+
+

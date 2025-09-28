@@ -1,0 +1,135 @@
+<section>
+	<h2>
+		<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-right: 8px; vertical-align: middle;">
+			<path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/>
+			<circle cx="12" cy="10" r="3"/>
+		</svg>
+		Positionnement des UC
+	</h2>
+	
+	<!-- Sélection du dépôt -->
+	<div class="form-section" style="margin-bottom: 24px;">
+		<h3>Sélection du dépôt d'archives</h3>
+		<form method="get" action="/archiviste/positionnement" style="display:flex; gap:12px; align-items:end; background:#17A2B7; padding:12px; border-radius:8px; border:2px solid #0d6efd;">
+			<div class="form-row">
+				<label for="id_depot">Dépôt d'archives</label>
+				<select id="id_depot" name="id_depot" required>
+					<option value="">— Choisir un dépôt —</option>
+					<% (depots||[]).forEach(d => { %>
+						<option value="<%= d.id_depot %>" <%= (selectedDepot && selectedDepot.id_depot == d.id_depot) ? 'selected' : '' %>><%= d.nom_depot %></option>
+					<% }) %>
+				</select>
+			</div>
+			<div class="form-actions">
+				<button type="submit" class="btn" style="background:#FFFFFF; color:#0F172A; border:2px solid #0d6efd;">Continuer</button>
+			</div>
+		</form>
+	</div>
+
+	<% if (selectedDepot) { %>
+		<!-- Sélection de la salle -->
+		<div class="form-section" style="margin-bottom: 24px;">
+			<h3>Sélection de la salle</h3>
+			<form method="get" action="/archiviste/positionnement" style="display:flex; gap:12px; align-items:end; background:#17A2B7; padding:12px; border-radius:8px; border:2px solid #0d6efd;">
+				<input type="hidden" name="id_depot" value="<%= selectedDepot.id_depot %>" />
+				<div class="form-row">
+					<label for="id_salle">Salle</label>
+					<select id="id_salle" name="id_salle" required>
+						<option value="">— Choisir une salle —</option>
+						<% (salles||[]).forEach(s => { %>
+							<option value="<%= s.id_salle %>" <%= (selectedSalle && selectedSalle.id_salle == s.id_salle) ? 'selected' : '' %>><%= s.numero_salle %></option>
+						<% }) %>
+					</select>
+				</div>
+				<div class="form-actions">
+					<button type="submit" class="btn" style="background:#FFFFFF; color:#0F172A; border:2px solid #0d6efd;">Continuer</button>
+				</div>
+			</form>
+		</div>
+
+		<% if (selectedSalle) { %>
+			<!-- Formulaire de positionnement -->
+			<div class="form-section">
+				<h3>Positionnement de l'UC</h3>
+				<form method="post" action="/archiviste/positionnement/positionner" style="display:grid;gap:12px;max-width:760px;">
+					<input type="hidden" name="id_salle" value="<%= selectedSalle.id_salle %>" />
+					
+					<div class="form-row">
+						<label for="numero_uc">Numéro UC</label>
+						<input id="numero_uc" name="numero_uc" required placeholder="Ex: UC-2024-001" />
+					</div>
+					
+					<div class="grid" style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;">
+						<div class="form-row">
+							<label for="rangee">Rangée</label>
+							<select id="rangee" name="rangee" required>
+								<option value="">— Choisir —</option>
+								<% for (let i = 1; i <= selectedSalle.nb_rangees; i++) { %>
+									<option value="<%= i %>"><%= i %></option>
+								<% } %>
+							</select>
+						</div>
+						<div class="form-row">
+							<label for="travee">Travée</label>
+							<select id="travee" name="travee" required>
+								<option value="">— Choisir —</option>
+								<% for (let i = 1; i <= selectedSalle.nb_travees; i++) { %>
+									<option value="<%= i %>"><%= i %></option>
+								<% } %>
+							</select>
+						</div>
+						<div class="form-row">
+							<label for="tablette">Tablette</label>
+							<select id="tablette" name="tablette" required>
+								<option value="">— Choisir —</option>
+								<% for (let i = 1; i <= selectedSalle.nb_tablettes; i++) { %>
+									<option value="<%= i %>"><%= i %></option>
+								<% } %>
+							</select>
+						</div>
+					</div>
+					
+					<div id="occupancy" class="muted" style="margin-top: 12px;"></div>
+					
+					<div class="form-actions">
+						<button class="btn" type="submit">Positionner l'UC</button>
+					</div>
+				</form>
+			</div>
+		<% } %>
+	<% } %>
+
+	<script>
+	(function(){
+		const salleSel = document.getElementById('id_salle')
+		const rangee = document.getElementById('rangee')
+		const travee = document.getElementById('travee')
+		const tablette = document.getElementById('tablette')
+		const occ = document.getElementById('occupancy')
+		
+		async function refreshOccupancy(){
+			const idSalle = salleSel ? salleSel.value : null
+			if(!idSalle || !rangee || !travee || !tablette || !occ){ return }
+			
+			const r = await fetch(`/archiviste/positionnement/occupancy?id_salle=${encodeURIComponent(idSalle)}`)
+			const data = await r.json()
+			if(!data || !data.meta){ 
+				occ.textContent=''; 
+				return 
+			}
+			
+			const cap = data.meta.capacite_tablette
+			occ.innerHTML = `<div style="margin-top:8px;">Capacité par tablette: <b>${cap}</b> UC</div>`
+		}
+		
+		// Écouter les changements de sélection
+		if(salleSel) salleSel.addEventListener('change', refreshOccupancy)
+		if(rangee) rangee.addEventListener('change', refreshOccupancy)
+		if(travee) travee.addEventListener('change', refreshOccupancy)
+		if(tablette) tablette.addEventListener('change', refreshOccupancy)
+		
+		// Initialiser
+		refreshOccupancy()
+	})();
+	</script>
+</section>

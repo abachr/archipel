@@ -1,0 +1,220 @@
+<section>
+	<h2>
+		<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-right: 8px; vertical-align: middle;">
+			<polyline points="3,6 5,6 21,6"/>
+			<path d="m19,6v14a2,2 0 0,1 -2,2H7a2,2 0 0,1 -2,-2V6m3,0V4a2,2 0 0,1 2,-2h4a2,2 0 0,1 2,2v2"/>
+			<line x1="10" y1="11" x2="10" y2="17"/>
+			<line x1="14" y1="11" x2="14" y2="17"/>
+		</svg>
+		Liste des éliminations
+	</h2>
+	
+	<% if (typeof success !== 'undefined' && success === 'eliminated') { %>
+		<div class="alert success">
+			✅ <%= typeof count !== 'undefined' ? count : 'Les' %> dossier(s) ont été éliminé(s) avec succès.
+		</div>
+	<% } %>
+	
+	<% if (typeof error !== 'undefined') { %>
+		<div class="alert warning">
+			<% if (error === 'no_selection') { %>
+				❌ Aucun dossier sélectionné pour l'élimination.
+			<% } else if (error === 'invalid_ids') { %>
+				❌ Identifiants de dossiers invalides.
+			<% } else if (error === 'not_eligible') { %>
+				❌ Certains dossiers ne sont plus éligibles à l'élimination.
+			<% } else { %>
+				❌ Erreur lors de l'élimination des dossiers.
+			<% } %>
+		</div>
+	<% } %>
+	
+	<% if (typeof eliminations === 'undefined') { %>
+		<p>Chargement…</p>
+	<% } else if (!eliminations.length) { %>
+		<div class="alert">Aucun dossier éligible à l'élimination pour le moment.</div>
+		<div class="alert info">
+			<strong>Critères d'éligibilité :</strong><br>
+			• Sort final = "E" (Élimination)<br>
+			• Date d'élimination antérieure à aujourd'hui<br>
+			• Statut = "POS" (Positionné)
+		</div>
+	<% } else { %>
+		<div class="alert success">
+			<strong><%= total %> dossier(s) éligible(s) à l'élimination</strong>
+		</div>
+		
+		<form id="eliminationForm" method="post" action="/archiviste/elimination/eliminer">
+		<div class="form-actions" style="margin-bottom: 16px; text-align: right; background:#17A2B7; padding: 12px; border-radius: 8px; border: 2px solid #0d6efd;">
+			<span style="color: #0F172A; font-weight: 500; margin-right: 16px;">Sélectionner les dossiers à éliminer</span>
+			<button type="submit" class="btn danger" id="eliminateBtn" style="font-weight: bold; padding: 10px 20px; background:#FFFFFF; color:#0F172A; border:2px solid #0d6efd;">Éliminer</button>
+		</div>
+			
+			<table class="table">
+				<thead>
+					<tr>
+						<th style="width: 40px;">
+							<input type="checkbox" id="selectAllCheckbox">
+						</th>
+						<th>#Dossier</th>
+						<th>UC</th>
+						<th>Entité</th>
+						<th>Classe</th>
+						<th>Intitulé classe</th>
+						<th>Objet</th>
+						<th>Années</th>
+						<th>Date élimination</th>
+						<th>Statut</th>
+					</tr>
+				</thead>
+				<tbody>
+					<% eliminations.forEach(r => { %>
+						<tr>
+							<td>
+								<input type="checkbox" name="dossier_ids" value="<%= r.id_dossier %>" class="dossier-checkbox">
+							</td>
+							<td><%= r.id_dossier %></td>
+							<td><%= r.numero_uc %></td>
+							<td><%= r.entite %></td>
+							<td><%= r.classe %></td>
+							<td><%= r.classe_intitule %></td>
+							<td><%= r.objet %></td>
+							<td>
+								<% if (r.annee_debut && r.annee_fin) { %>
+									<%= r.annee_debut %> - <%= r.annee_fin %>
+								<% } else if (r.annee_debut) { %>
+									<%= r.annee_debut %>
+								<% } else { %>
+									-
+								<% } %>
+							</td>
+							<td><%= r.date_elimination_fmt || '' %></td>
+							<td><%= r.statut %></td>
+						</tr>
+					<% }) %>
+				</tbody>
+			</table>
+		</form>
+		
+		<div class="alert info">
+			<strong>Note :</strong> Ces dossiers sont éligibles à l'élimination selon les critères définis. 
+			La suppression définitive doit être effectuée selon les procédures d'archivage en vigueur.
+		</div>
+	<% } %>
+</section>
+
+<style>
+.alert {
+	padding: 12px 16px;
+	border-radius: 6px;
+	margin-bottom: 16px;
+	border: 1px solid;
+}
+
+.alert.success {
+	background: #d4edda;
+	color: #155724;
+	border-color: #c3e6cb;
+}
+
+.alert.info {
+	background: #d1ecf1;
+	color: #0c5460;
+	border-color: #bee5eb;
+}
+
+.alert.warning {
+	background: #fff3cd;
+	color: #856404;
+	border-color: #ffeaa7;
+}
+
+.table {
+	width: 100%;
+	border-collapse: collapse;
+	margin-top: 16px;
+}
+
+.table th,
+.table td {
+	padding: 12px;
+	text-align: left;
+	border-bottom: 1px solid #ddd;
+}
+
+.table th {
+	background: #f8f9fa;
+	font-weight: 600;
+	color: #2C3E50;
+}
+
+.table tbody tr:hover {
+	background: #f5f5f5;
+}
+
+.btn {
+	padding: 8px 16px;
+	border: none;
+	border-radius: 4px;
+	cursor: pointer;
+	font-size: 14px;
+	font-weight: 500;
+	text-decoration: none;
+	display: inline-block;
+	margin-left: 8px;
+	transition: all 0.2s ease;
+}
+
+.btn:first-child {
+	margin-left: 0;
+}
+
+.btn:not(.danger):not(.secondary) {
+	background: #007bff;
+	color: white;
+}
+
+.btn:not(.danger):not(.secondary):hover {
+	background: #0056b3;
+}
+
+.btn.danger {
+	background: #dc3545;
+	color: white;
+}
+
+.btn.danger:hover {
+	background: #c82333;
+}
+
+.btn.secondary {
+	background: #6c757d;
+	color: white;
+}
+
+.btn.secondary:hover {
+	background: #5a6268;
+}
+
+.form-actions {
+	display: flex;
+	justify-content: flex-end;
+	align-items: center;
+	gap: 8px;
+}
+
+.dossier-checkbox {
+	transform: scale(1.2);
+	opacity: 1 !important;
+	visibility: visible !important;
+	pointer-events: auto !important;
+}
+
+.dossier-checkbox:checked {
+	background-color: #007bff !important;
+	border-color: #007bff !important;
+}
+</style>
+
+
+<script src="/js/elimination.js"></script>

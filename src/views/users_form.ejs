@@ -1,0 +1,97 @@
+<section>
+	<h1><%= user.id ? 'Modifier un utilisateur' : 'Créer un utilisateur' %></h1>
+
+	<% if (errors && errors.length) { %>
+		<div class="alert">
+			<ul>
+				<% errors.forEach(e => { %>
+					<li><%= e.msg %></li>
+				<% }) %>
+			</ul>
+		</div>
+	<% } %>
+
+	<form method="post" accept-charset="UTF-8" action="<%= user.id ? '/users/' + user.id + '/edit' : '/users/new' %>" style="background: #17A2B7; padding: 20px; border-radius: 8px; border: 2px solid #0d6efd;">
+		<div class="form-row" style="display:grid; grid-template-columns: repeat(4, minmax(160px, 1fr)); gap:12px; align-items:end;">
+			<div style="display:grid; gap:6px;">
+				<label for="username">Utilisateur</label>
+				<input id="username" name="username" maxlength="64" required value="<%= user.username || '' %>" />
+			</div>
+			<div style="display:grid; gap:6px;">
+				<label for="full_name">Nom complet</label>
+				<input id="full_name" name="full_name" maxlength="128" value="<%= user.full_name || '' %>" />
+			</div>
+			<div style="display:grid; gap:6px;">
+				<label for="email">Email</label>
+				<input id="email" name="email" type="email" maxlength="128" value="<%= user.email || '' %>" />
+			</div>
+			<div style="display:grid; gap:6px;">
+				<label for="telephone">Téléphone</label>
+				<input id="telephone" name="telephone" maxlength="32" value="<%= user.telephone || '' %>" />
+			</div>
+		</div>
+		<div class="form-row" style="display:flex; align-items:center; justify-content:flex-start; gap:16px; padding-left:0 !important; margin-left:0 !important; width:auto !important; margin-top:12px; margin-bottom:12px;">
+			<span style="display:inline-flex; align-items:center; gap:8px;">
+				<input type="checkbox" name="actif" value="1" style="width:auto !important;" <%= (typeof user.actif === 'undefined' ? true : !!user.actif) ? 'checked' : '' %> />
+				<label style="margin:0 !important;">Actif</label>
+			</span>
+			<span style="display:inline-flex; align-items:center; gap:8px;">
+				<input type="checkbox" name="voir_doc" value="1" style="width:auto !important;" 
+					<%= (typeof user.voir_doc === 'undefined' ? false : !!user.voir_doc) ? 'checked' : '' %> />
+				<label style="margin:0 !important;">Voir doc</label>
+			</span>
+			<span style="display:inline-flex; align-items:center; gap:8px;">
+				<input type="checkbox" name="ajout_doc" value="1" style="width:auto !important;" 
+					<%= (typeof user.ajout_doc === 'undefined' ? false : !!user.ajout_doc) ? 'checked' : '' %> />
+				<label style="margin:0 !important;">Ajout doc</label>
+			</span>
+			<span style="display:inline-flex; align-items:center; gap:8px;">
+				<input type="checkbox" name="suppr_doc" value="1" style="width:auto !important;" 
+					<%= (typeof user.suppr_doc === 'undefined' ? false : !!user.suppr_doc) ? 'checked' : '' %> />
+				<label style="margin:0 !important;">Supprimer doc</label>
+			</span>
+		</div>
+		<div class="form-row">
+			<label>Groupes</label>
+			<div style="display:flex;flex-wrap:wrap;gap:8px;">
+				<label style="display:flex;align-items:center;gap:8px;">
+					<input type="checkbox" name="groups" value="Administrateur" <%= (user.groups||[]).includes('Administrateur') ? 'checked' : '' %> /> Administrateur
+				</label>
+				<label style="display:flex;align-items:center;gap:8px;">
+					<input type="checkbox" name="groups" value="Archiviste" <%= (user.groups||[]).includes('Archiviste') ? 'checked' : '' %> /> Archiviste
+				</label>
+				<label style="display:flex;align-items:center;gap:8px;">
+					<input type="checkbox" name="groups" value="Responsable administratif" <%= (user.groups||[]).includes('Responsable administratif') ? 'checked' : '' %> /> Responsable administratif
+				</label>
+				<label style="display:flex;align-items:center;gap:8px;">
+					<input type="checkbox" name="groups" value="Correspondant archives" <%= (user.groups||[]).includes('Correspondant archives') ? 'checked' : '' %> /> Correspondant archives
+				</label>
+			</div>
+		</div>
+		<% if (typeof entites !== 'undefined') { %>
+			<div class="form-row">
+				<label>Entités associées</label>
+				<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:8px;">
+					<% const hideEntites = (user.groups||[]).some(g => g === 'Administrateur' || g === 'Archiviste'); %>
+					<% entites.forEach(e => { %>
+					<label style="display:flex;align-items:center;gap:8px;background:#EFF6FF;border:1px solid #BFDBFE;border-radius:8px;padding:8px;opacity:<%= hideEntites ? 0.5 : 1 %>">
+							<input type="checkbox" name="entiteIds" value="<%= e.id_entite %>" <%= (user.entiteIds||[]).includes(String(e.id_entite)) ? 'checked' : '' %> <%= hideEntites ? 'disabled' : '' %> />
+							<span><%= e.nom_court %></span>
+						</label>
+					<% }) %>
+				</div>
+			</div>
+		<% } %>
+		<div class="form-actions" style="display:flex; gap:8px; align-items:center; justify-content:flex-start; margin-top:12px; margin-bottom:12px;">
+			<button class="btn small" type="submit"><%= user.id ? 'Enregistrer' : 'Créer' %></button>
+			<a class="btn small secondary" href="/users">Retour</a>
+		</div>
+	</form>
+	<% if (user.id) { %>
+		<form method="post" action="/users/<%= user.id %>/reset_password" style="display:inline-block; margin-top:8px;">
+			<button type="submit" class="btn danger">Réinitialiser mot de passe</button>
+		</form>
+	<% } %>
+</section>
+
+

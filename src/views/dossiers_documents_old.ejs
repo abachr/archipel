@@ -1,0 +1,361 @@
+<section>
+	<h2>
+		<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-right: 8px; vertical-align: middle;">
+			<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/>
+			<path d="M14 2v6h6"/>
+		</svg>
+		Documents du dossier
+	</h2>
+
+	<!-- Messages de succès/erreur -->
+	<% if (typeof success !== 'undefined' && success) { %>
+		<div class="alert success">
+			<% if (success === 'document_ajoute') { %>
+				✅ Document ajouté avec succès
+			<% } else if (success === 'document_modifie') { %>
+				✅ Document modifié avec succès
+			<% } else if (success === 'document_supprime') { %>
+				✅ Document supprimé avec succès
+			<% } %>
+		</div>
+	<% } %>
+
+	<% if (typeof error !== 'undefined' && error) { %>
+		<div class="alert error">
+			<% if (error === 'champ_requis') { %>
+				❌ Le titre du document est requis
+			<% } else if (error === 'fichier_trop_volumineux') { %>
+				❌ Le fichier est trop volumineux. La taille maximale autorisée est de 50 MB.
+			<% } else { %>
+				❌ Erreur: <%= error %>
+			<% } %>
+		</div>
+	<% } %>
+
+	<!-- Informations du dossier (même format que la liste des dossiers) -->
+	<div class="dossier-info-card">
+		<h3>Informations du dossier</h3>
+		<table class="table dossier-info-table">
+			<tbody>
+				<tr>
+					<td><strong>ID</strong></td>
+					<td><%= dossier.id_dossier %></td>
+					<td><strong>UC</strong></td>
+					<td><%= dossier.numero_uc %></td>
+				</tr>
+				<tr>
+					<td><strong>Objet</strong></td>
+					<td colspan="3"><%= dossier.objet %></td>
+				</tr>
+				<tr>
+					<td><strong>Entité</strong></td>
+					<td><%= dossier.entite %></td>
+					<td><strong>Classe</strong></td>
+					<td><%= dossier.code_classe %></td>
+				</tr>
+				<tr>
+					<td><strong>Années</strong></td>
+					<td><%= dossier.annee_debut %> - <%= dossier.annee_fin %></td>
+					<td><strong>Statut</strong></td>
+					<td><%= dossier.statut %></td>
+				</tr>
+				<tr>
+					<td><strong>Date élimination</strong></td>
+					<td><%= (function(v){ if(!v) return '-'; if (typeof v === 'string') { return v.slice(0,10); } try { var y=v.getFullYear(); var m=String(v.getMonth()+1).padStart(2,'0'); var d=String(v.getDate()).padStart(2,'0'); return y+'-'+m+'-'+d; } catch(e) { return String(v).slice(0,10); } })(dossier.date_elimination) %></td>
+					<td><strong>Exemplaire</strong></td>
+					<td><%= dossier.exemplaire %></td>
+				</tr>
+			</tbody>
+		</table>
+	</div>
+
+	<!-- Formulaire d'ajout de document -->
+	<div class="add-document-card">
+		<div class="card-header">
+			<h3>Ajouter un document</h3>
+		</div>
+		<div class="card-body">
+			<form method="post" action="/archiviste/dossiers/<%= dossier.id_dossier %>/documents" enctype="multipart/form-data" style="display: grid; gap: 12px; max-width: 640px;">
+				<div class="form-row">
+					<label for="intitule_document">Titre du document *</label>
+					<input type="text" id="intitule_document" name="intitule_document" required placeholder="Ex: Facture, Contrat, Rapport..." />
+				</div>
+				<div class="form-row">
+					<label for="fichier">Fichier à uploader (optionnel)</label>
+					<input type="file" id="fichier" name="fichier" accept="*/*" />
+					<small class="muted">Taille maximale: 50MB. Le fichier sera renommé automatiquement avec un suffixe unique. Les caractères arabes et autres caractères Unicode sont préservés.</small>
+				</div>
+				<div class="form-actions">
+					<button type="submit" class="btn">Ajouter le document</button>
+				</div>
+			</form>
+		</div>
+	</div>
+
+	<!-- Liste des documents existants -->
+	<div class="documents-section">
+		<h3>Documents associés (<%= documents.length %>)</h3>
+		
+		<% if (!documents || !documents.length) { %>
+			<div class="empty-state">
+				<h4>Aucun document associé à ce dossier</h4>
+				<p>Utilisez le formulaire ci-dessus pour ajouter le premier document.</p>
+			</div>
+		<% } else { %>
+			<div class="documents-grid" style="display: grid; gap: 20px;">
+				<% documents.forEach(doc => { %>
+					<div class="document-card" style="background: #ffffff; border: 1px solid #DDDDDD; border-radius: 12px; padding: 20px; transition: all 0.2s ease;">
+						<form method="post" action="/archiviste/dossiers/<%= dossier.id_dossier %>/documents/<%= doc.id_document %>/edit" enctype="multipart/form-data" style="display: grid; gap: 16px;">
+							<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+								<div>
+									<label style="display: block; font-weight: 600; color: #222222; margin-bottom: 4px;">Titre</label>
+									<input type="text" name="intitule_document" value="<%= doc.intitule_document %>" required style="width: 100%; padding: 8px 12px; border: 1px solid #DDDDDD; border-radius: 6px; background: #ffffff; color: #222222;" />
+								</div>
+								<div>
+									<label style="display: block; font-weight: 600; color: #222222; margin-bottom: 4px;">Nouveau fichier (optionnel)</label>
+									<input type="file" name="fichier" accept="*/*" style="width: 100%; padding: 8px 12px; border: 1px solid #DDDDDD; border-radius: 6px; background: #ffffff; color: #222222;" />
+								</div>
+							</div>
+							
+							<% if (doc.fichier_associe || doc.extension) { %>
+								<div style="background: #F9FAFB; padding: 12px; border-radius: 6px; border: 1px solid #E5E7EB;">
+									<label style="display: block; font-weight: 600; color: #222222; margin-bottom: 4px;">Fichier actuel</label>
+									<div style="display: flex; align-items: center; gap: 12px;">
+										<span style="color: #374151; font-size: 14px; direction: ltr; unicode-bidi: embed;">
+											<%= doc.fichier_associe || 'Aucun nom original' %>
+											<% if (doc.extension) { %>
+												<br><small style="color: #6B7280; direction: ltr; unicode-bidi: embed;">Extension: <%= doc.extension %></small>
+											<% } %>
+										</span>
+										<% if (doc.extension) { %>
+											<a class="icon-btn" href="/archiviste/documents/<%= doc.id_document %>/download" target="_blank" title="Visualiser" style="display: inline-flex; align-items: center; justify-content: center; gap:8px; padding: 8px 12px; border-radius: 6px; border: 1px solid #E5E7EB; background: #FFFFFF; color: #111827; transition: all .15s ease; text-decoration: none;">
+												<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+													<path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/>
+													<polyline points="14 2 14 8 20 8"/>
+													<line x1="16" y1="13" x2="8" y2="13"/>
+													<line x1="16" y1="17" x2="8" y2="17"/>
+													<line x1="10" y1="9" x2="8" y2="9"/>
+												</svg>
+												<span style="font-size:13px; font-weight:600;">Visualiser</span>
+											</a>
+										<% } %>
+									</div>
+								</div>
+							<% } %>
+							
+							<div style="display: flex; gap: 8px; justify-content: flex-end;">
+								<form method="POST" action="/archiviste/dossiers/<%= dossier.id_dossier %>/documents/<%= doc.id_document %>/delete" style="display:inline; margin:0; padding:0;">
+									<button type="submit" class="icon-btn danger" title="Supprimer" style="display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; border-radius: 8px; border: 1px solid #FECACA; background: #FFF5F5; color: #B91C1C; transition: all .15s ease; cursor: pointer;">
+									<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+										<polyline points="3,6 5,6 21,6"/>
+										<path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/>
+										<path d="M10 11v6"/>
+										<path d="M14 11v6"/>
+										<path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
+									</svg>
+									</button>
+								</form>
+							</div>
+						</form>
+					</div>
+				<% }) %>
+			</div>
+		<% } %>
+	</div>
+
+	<!-- Boutons de navigation -->
+	<div style="margin-top: 32px; display: flex; gap: 12px; justify-content: center;">
+		<a href="/archiviste/dossiers" class="btn secondary">Retour à la liste des dossiers</a>
+		<a href="/archiviste/dossiers/<%= dossier.id_dossier %>" class="btn">Voir le dossier</a>
+	</div>
+</section>
+
+<style>
+.alert {
+	padding: 12px 16px;
+	border-radius: 6px;
+	margin-bottom: 16px;
+	border: 1px solid;
+}
+
+.alert.success {
+	background: #d4edda;
+	color: #155724;
+	border-color: #c3e6cb;
+}
+
+.alert.error {
+	background: #f8d7da;
+	color: #721c24;
+	border-color: #f5c6cb;
+}
+
+.dossier-info-card {
+	background: #ffffff;
+	border-radius: 16px;
+	padding: 24px;
+	margin-bottom: 32px;
+	box-shadow: 0 4px 20px rgba(0, 0, 0, 0.06);
+	border: 1px solid #DDDDDD;
+}
+
+.dossier-info-card h3 {
+	color: #222222;
+	font-size: 1.25rem;
+	font-weight: 700;
+	margin: 0 0 16px 0;
+}
+
+.dossier-info-table {
+	width: 100%;
+	border-collapse: collapse;
+}
+
+.dossier-info-table td {
+	padding: 8px 12px;
+	border-bottom: 1px solid #E5E7EB;
+	color: #111827;
+}
+
+.dossier-info-table td:first-child,
+.dossier-info-table td:nth-child(3) {
+	background: #F9FAFB;
+	font-weight: 600;
+	width: 120px;
+}
+
+.add-document-card {
+	background: #ffffff;
+	border-radius: 16px;
+	margin-bottom: 32px;
+	box-shadow: 0 4px 20px rgba(0, 0, 0, 0.06);
+	border: 1px solid #DDDDDD;
+	overflow: hidden;
+}
+
+.card-header {
+	background: #ffffff;
+	padding: 24px;
+	border-bottom: 1px solid #DDDDDD;
+}
+
+.card-header h3 {
+	margin: 0;
+	color: #222222;
+	font-size: 1.25rem;
+	font-weight: 700;
+}
+
+.card-body {
+	padding: 24px;
+}
+
+.documents-section {
+	background: #ffffff;
+	border-radius: 16px;
+	padding: 24px;
+	box-shadow: 0 4px 20px rgba(0, 0, 0, 0.06);
+	border: 1px solid #DDDDDD;
+	margin-bottom: 32px;
+}
+
+.documents-section h3 {
+	color: #222222;
+	font-size: 1.25rem;
+	font-weight: 700;
+	margin: 0 0 20px 0;
+}
+
+.document-card:hover {
+	border-color: #BBBBBB;
+	box-shadow: 0 8px 24px rgba(0,0,0,.08);
+}
+
+.empty-state {
+	text-align: center;
+	padding: 40px 20px;
+	color: #717171;
+}
+
+.empty-state h4 {
+	color: #222222;
+	font-size: 1.125rem;
+	font-weight: 600;
+	margin: 0 0 8px 0;
+}
+
+.icon-btn:hover {
+	background: #F3F4F6;
+	border-color: #D1D5DB;
+}
+
+.icon-btn.danger:hover {
+	background: #FEE2E2;
+	border-color: #FCA5A5;
+}
+
+.form-row {
+	margin-bottom: 16px;
+}
+
+.form-row label {
+	display: block;
+	margin-bottom: 6px;
+	font-weight: 600;
+	color: #222222;
+}
+
+.form-row input,
+.form-row textarea {
+	width: 100%;
+	padding: 8px 12px;
+	border: 1px solid #DDDDDD;
+	border-radius: 6px;
+	font-size: 14px;
+}
+
+.form-row input:focus,
+.form-row textarea:focus {
+	outline: none;
+	border-color: #FF385C;
+	box-shadow: 0 0 0 2px rgba(255, 56, 92, 0.15);
+}
+
+.form-actions {
+	display: flex;
+	justify-content: flex-end;
+	align-items: center;
+	gap: 8px;
+}
+
+.muted {
+	color: #717171;
+	font-size: 0.875rem;
+}
+</style>
+
+<script nonce="<%= nonce || '' %>">
+document.addEventListener('DOMContentLoaded', function() {
+	// Fonction pour supprimer un document
+	function deleteDocument(documentId) {
+		if (confirm('Êtes-vous sûr de vouloir supprimer ce document ? Cette action supprimera également le fichier associé.')) {
+			// Créer un formulaire dynamique pour la suppression
+			const form = document.createElement('form');
+			form.method = 'POST';
+			form.action = `/archiviste/dossiers/<%= dossier.id_dossier %>/documents/${documentId}/delete`;
+			form.style.display = 'none';
+			document.body.appendChild(form);
+			form.submit();
+		}
+	}
+
+	// Attacher les event listeners pour les boutons de suppression
+	const deleteButtons = document.querySelectorAll('.delete-doc-btn');
+	deleteButtons.forEach(button => {
+		button.addEventListener('click', function() {
+			const docId = this.getAttribute('data-doc-id');
+			deleteDocument(docId);
+		});
+	});
+});
+</script>

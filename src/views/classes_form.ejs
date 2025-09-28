@@ -1,0 +1,68 @@
+<div class="page-header">
+	<h2><%= cls?.id_classe ? 'Modifier une classe' : 'Nouvelle classe' %></h2>
+</div>
+<% if (errors && errors.length) { %>
+	<div class="alert error">
+		<ul>
+			<% errors.forEach(e => { %>
+				<li><%= e.msg %></li>
+			<% }) %>
+		</ul>
+	</div>
+<% } %>
+<form method="post" action="<%= cls?.id_classe ? '/classes/' + cls.id_classe + '/edit' : '/classes/new' %>" style="background: #17A2B7; padding: 20px; border-radius: 8px; border: 2px solid #0d6efd;">
+	<div class="form-row" style="display:grid; grid-template-columns: repeat(3, minmax(160px, 1fr)); gap:12px; align-items:end;">
+		<div style="display:grid; gap:6px;">
+			<label>Entité</label>
+			<select name="id_entite" required>
+				<option value="">-- choisir --</option>
+				<% entites.forEach(e => { %>
+					<option value="<%= e.id_entite %>" <%= String(cls?.id_entite||'')===String(e.id_entite)?'selected':'' %>><%= e.nom_court %></option>
+				<% }) %>
+			</select>
+		</div>
+		<div style="display:grid; gap:6px;">
+			<label>Code</label>
+			<input type="text" name="code_classe" value="<%= cls?.code_classe || '' %>" maxlength="64" required />
+		</div>
+		<div style="display:grid; gap:6px;">
+			<label>Intitulé</label>
+			<input type="text" name="intitule" value="<%= cls?.intitule || '' %>" maxlength="255" required />
+		</div>
+	</div>
+	<div class="form-row" style="display:grid; grid-template-columns: repeat(3, minmax(160px, 1fr)); gap:12px; align-items:end;">
+		<div style="display:grid; gap:6px;">
+			<label>Durée de conservation (années)</label>
+			<input type="number" name="duree_conservation" value="<%= cls?.duree_conservation || '' %>" min="0" required />
+		</div>
+		<div style="display:grid; gap:6px;">
+			<label>Sort final</label>
+			<select name="sort_final" required>
+				<option value="C" <%= cls?.sort_final==='C'?'selected':'' %>>Conserver</option>
+				<option value="E" <%= cls?.sort_final==='E'?'selected':'' %>>Éliminer</option>
+			</select>
+		</div>
+		<div style="display:grid; gap:6px;">
+			<label>Référence du texte légal</label>
+			<input type="text" name="reference_texte_legal" value="<%= cls?.reference_texte_legal || '' %>" maxlength="255" />
+		</div>
+	</div>
+	<div class="form-row" style="margin-top:12px; margin-bottom:12px; display:flex; gap:8px; align-items:center; justify-content:flex-start;">
+		<button class="btn small" type="submit"><%= cls?.id_classe ? 'Enregistrer' : 'Créer' %></button>
+		<a class="btn small secondary" href="/classes">Retour</a>
+	</div>
+</form>
+
+
+
+
+
+
+
+
+
+
+
+
+
+

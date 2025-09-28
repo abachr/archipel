@@ -1,0 +1,6 @@
+id_dossier,numero_uc,objet,entite,classe,date_elimination,a_eliminer
+15,6,Contrat de marché No 2002/002,ACHATS,2110,2017-12-31,NON
+11,5,Contrat de marché No 2005/010,ACHATS,2110,2018-12-31,OUI
+10,5,Contrat de marché No 2009/002,ACHATS,2110,2023-12-31,OUI
+9,5,Contrat de marché No 2010/001,ACHATS,2110,2024-12-31,OUI
+14,6,Contrat de marché No 2010/022,ACHATS,2110,2024-12-31,NON

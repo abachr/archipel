@@ -1,0 +1,22 @@
+<section>
+	<h1>Importation de masse de salles d'archives</h1>
+	<div style="height:12px;"></div>
+	
+	<% if (typeof ok !== 'undefined' && ok) { %>
+		<div class="alert success">Import terminé avec succès.</div>
+	<% } %>
+	
+	<form method="post" enctype="multipart/form-data">
+		<div class="form-row">
+			<label for="file">Fichier CSV</label>
+			<input type="file" id="file" name="file" accept=".csv" required />
+			<p class="muted">Format attendu : id_depot,nom_salle,rangees,travees,tablettes,capacite</p>
+			<p class="muted">La capacité est celle de la tablette</p>
+		</div>
+		
+		<div class="form-actions">
+			<button type="submit" class="btn">Importer</button>
+			<a href="/admin/import" class="btn secondary">Retour</a>
+		</div>
+	</form>
+</section>
